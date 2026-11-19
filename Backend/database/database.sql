@@ -1,0 +1,2 @@
+CREATE DATABASE IF EXISTS'lloPlatform';
+
