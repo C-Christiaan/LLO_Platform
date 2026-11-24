@@ -2,8 +2,8 @@ import mysql.connector
 
 verbinding = mysql.connector.connect(
     host="localhost",
-    user="root",
-    password="",
+    user="bit_academy",
+    password="bit_academy",
     database="lloPlatform"
 )
 
