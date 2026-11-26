@@ -1,11 +1,10 @@
 import mysql.connector
+from config import DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
 
-verbinding = mysql.connector.connect(
-    host="localhost",
-    user="bit_academy",
-    password="bit_academy",
-    database="lloPlatform"
-)
-
-print("Verbonden met lloPlatform!")
-verbinding.close()
+def maak_verbinding():
+    return  mysql.connector.connect(
+        host="DB_HOST",
+        user="DB_USER",
+        password="DB_PASSWORD",
+        database="DB_name"
+    )
