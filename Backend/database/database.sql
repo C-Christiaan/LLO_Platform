@@ -33,6 +33,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE `User` (
     User_id INT UNSIGNED NOT NULL,
     Username VARCHAR(255) NOT NULL,
+    Role ENUM(werknemer, werkgever, admin) NOT NULL,
     Email VARCHAR(255) NOT NULL UNIQUE,
     PasswordHash VARCHAR(255) NOT NULL,
     CreatedAt DATE NOT NULL,
