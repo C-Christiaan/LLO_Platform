@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#01bc9c">
+    <title>Inloggen – Skills-paspoort – Leven Lang Ontwikkelen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="logo" href="index.html">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie"><a href="index.html" aria-current="page">Inloggen</a></nav>
+        </div>
+    </header>
+
+    <main class="login-layout">
+        <section class="panel login-card" aria-labelledby="login-title">
+            <div class="crumbs">Skills-paspoort</div>
+            <h1 id="login-title">Inloggen</h1>
+            <p class="lead">Vul je naam in om verder te gaan.</p>
+
+            <form class="form" id="login-form">
+                <div class="field">
+                    <label for="username">Naam</label>
+                    <input id="username" name="username" autocomplete="username" required autofocus>
+                </div>
+                <p id="login-error" role="alert" hidden>Onbekende naam. Gebruik Mats of admin.</p>
+                <div class="actions"><button class="btn" type="submit">Inloggen</button></div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById("login-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const name = document.getElementById("username").value.trim().toLowerCase();
+            if (name === "mats") {
+                window.location.href = "paspoort.html";
+            } else if (name === "admin") {
+                window.location.href = "admin.html";
+            } else {
+                document.getElementById("login-error").hidden = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
