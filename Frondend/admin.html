@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#01bc9c">
+    <title>Beheer – Skills-paspoort – Leven Lang Ontwikkelen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="logo" href="/">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie">
+                <a href="paspoort.html">Skills-paspoort</a>
+                <a href="admin.html" aria-current="page">Beheer</a>
+            </nav>
+            <div class="user"><span>Beheerder</span><span class="avatar" aria-hidden="true">B</span></div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="side">
+            <h2>Beheer</h2>
+            <ul>
+                <li><a href="admin.html" aria-current="page">Overzicht</a></li>
+                <li><a href="#paspoorten">Skills-paspoorten <span class="count">3</span></a></li>
+                <li><a href="#beheerinfo">Beheerinformatie</a></li>
+            </ul>
+        </aside>
+
+        <main>
+            <div class="crumbs">Beheer</div>
+            <div class="page-head">
+                <div>
+                    <h1>Beheeromgeving</h1>
+                    <p class="lead">Bekijk de status van skills-paspoorten en beheer de rapporten.</p>
+                </div>
+            </div>
+
+            <section class="summary" aria-label="Samenvatting">
+                <article class="stat"><strong>3</strong><span>Skills-paspoorten</span></article>
+                <article class="stat"><strong>2</strong><span>Compleet</span></article>
+                <article class="stat"><strong>1</strong><span>In behandeling</span></article>
+            </section>
+
+            <section class="panel" id="paspoorten">
+                <div class="page-head">
+                    <div>
+                        <h2>Skills-paspoorten</h2>
+                        <p class="lead">Overzicht van beschikbare rapporten.</p>
+                    </div>
+                    <label class="btn" for="rapport-bestand">Rapport aanmaken</label>
+                    <input id="rapport-bestand" type="file" accept=".pdf" hidden>
+                    <a class="btn" href="paspoort.html">Paspoort bekijken</a>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Naam</th>
+                                <th scope="col">Rapportdatum</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="n">Mats van Splunter</td>
+                                <td>09-11-2026</td>
+                                <td><span class="badge badge--ok">Compleet</span></td>
+                                <td><a class="link" href="paspoort.html">Openen</a></td>
+                            </tr>
+                            <tr>
+                                <td class="n">Voorbeeldgebruiker</td>
+                                <td>—</td>
+                                <td><span class="badge badge--wait">In behandeling</span></td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td class="n">Voorbeeldgebruiker</td>
+                                <td>—</td>
+                                <td><span class="badge badge--ok">Compleet</span></td>
+                                <td><a class="link" href="paspoort.html">Openen</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="beheerinfo">
+                <h2>Beheerinformatie</h2>
+                <p>Dit is een eerste visuele versie. De getoonde aantallen en statussen zijn voorbeeldgegevens; koppeling met echte gebruikers en rapporten kan later via de backend worden toegevoegd.</p>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
