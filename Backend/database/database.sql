@@ -31,7 +31,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- USER
 
 CREATE TABLE `User` (
-    User_id INT UNSIGNED NOT NULL,
+    User_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Username VARCHAR(255) NOT NULL,
     Role ENUM('werknemer', 'werkgever', 'admin') NOT NULL,
     Email VARCHAR(255) UNIQUE NOT NULL,
@@ -108,7 +108,7 @@ CREATE TABLE PdfExtractie (
 -- TMA RAPPORT
 
 CREATE TABLE TMARapport (
-    Rapport_id INT UNSIGNED NOT NULL,
+    Rapport_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     RapportDatum DATE NOT NULL,
     NaamOpRapport VARCHAR(255) NOT NULL,
