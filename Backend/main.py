@@ -13,7 +13,6 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=BASIS / "frontend" / "static"), name="static")
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "frontend")
 
-
 @app.get("/", response_class=HTMLResponse)
 def overzicht(request: Request):
     gebruiker_id = 1  # later uit login/sessie
