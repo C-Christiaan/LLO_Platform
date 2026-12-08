@@ -8,7 +8,7 @@ def get_rapport_overzicht(gebruiker_id: int):
             """
             SELECT u.Username AS gebruikersnaam,
                    r.NaamOpRapport AS naam,
-                   DATE_FORMAT(r.RapportDatum, '%%d-%%m-%%Y') AS datum
+                   DATE_FORMAT(r.RapportDatum, '%y-%m-%d') AS datum
             FROM TMARapport r
             JOIN `User` u ON u.User_id = r.User_id
             WHERE u.User_id = %s
