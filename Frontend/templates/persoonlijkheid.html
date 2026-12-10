@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#01bc9c">
     <title>Persoonlijkheid – Skills-paspoort – Leven Lang Ontwikkelen</title>
-    <link rel="stylesheet" href="../static/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
@@ -15,7 +15,7 @@
             <nav aria-label="Hoofdnavigatie">
                 <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
             </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
+            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
                     aria-hidden="true">MS</span></div>
         </div>
     </header>
@@ -47,23 +47,15 @@
                 <section class="panel">
                     <h2>Samenvatting</h2>
                     <!-- BACKEND: Persoonlijkheid.SamenvattingPersoonlijkheid -->
-                    <p>Uit de resultaten blijkt dat Mats er veel voor over heeft om zijn doelen te bereiken en ernaar
-                        streeft zijn prestaties steeds weer te vergroten. Dit uit zich met name in zijn ambitieniveau:
-                        dit is hoog en geeft aan dat hij zich waarschijnlijk gestimuleerd voelt door competitieve
-                        elementen of prestatiedruk binnen zijn werk. Hij kan goed met grote druk omgaan en is ook onder
-                        moeilijke en zware omstandigheden veerkrachtig.</p>
-                    <p>Hij is tamelijk zelfstandig en onafhankelijk in oordeelsvorming en kiest daarom liever zijn eigen
-                        weg om een visie te vormen. Hij heeft een relatief hoge eigenwaarde en zelfrespect en durft
-                        bepaalde risico's aan te gaan. Hij is tamelijk assertief, kan voor zichzelf opkomen en zoekt
-                        soms de confrontatie.</p>
-                    <p>Hij plaatst zich graag in een leiderschapsrol en neemt verantwoordelijkheid. In relatie tot
-                        anderen is hij krachtig en uitgesproken aanwezig, wat zijn overtuigingskracht vergroot. In
-                        kleine kring en in 1-op-1 relaties is hij op zijn sterkst. Op sociale empathie scoort hij lager,
-                        waardoor hij in de communicatie feitelijk kan overkomen.</p>
+                    {% for alineas in pers.alineas %}
+                        <p>{{ alineas }}</p>
+                    {% else %}
+                        <p>Nog geen samenvatting beschikbaar</p>
+                    {% endfor %}
                 </section>
                 <section class="panel">
                     <h2>Consistentie</h2><!-- BACKEND: Persoonlijkheid.Consistency -->
-                    <p><span class="score-num" style="font-size:2rem;text-align:left">6</span> van 9</p><span
+                    <p><span class="score-num" style="font-size:2rem;text-align:left">{{ pers.consistentie }}</span> van 10</p><span
                         class="score" style="--c:#01bc9c" role="img" aria-label="Score 6 van 9"><i class="on"></i><i
                             class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i
                             class="on"></i><i></i><i></i><i></i></span>
