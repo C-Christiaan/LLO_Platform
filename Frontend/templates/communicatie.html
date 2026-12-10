@@ -10,15 +10,7 @@
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
@@ -46,15 +38,11 @@
             <section class="panel">
                 <h2>Effectief communicatiegedrag</h2><!-- BACKEND: Communicatie.Effectief -->
                 <ul class="bul">
-                    <li>Focus op inhoud en feiten. Vermijd overmatig complimenteren of erkenning geven.</li>
-                    <li>Wees nuchter en direct. Vermijd hiërarchische taal.</li>
-                    <li>Wees flexibel en open voor spontane ideeën. Vermijd rigide plannen of strakke schema’s.</li>
-                    <li>Respecteer stilte en tijd om na te denken.</li>
-                    <li>Kom goed voorbereid en georganiseerd voor de dag. Leg uit welk nut iets heeft of welk doel het
-                        dient.</li>
-                    <li>Geef hem het vertrouwen, de vrijheid en de ruimte om naar eigen inzicht te handelen.</li>
-                    <li>Stuur op mogelijkheden en successen. Toon respect en erkenning voor zijn ideeën.</li>
-                    <li>Wees direct en eerlijk. Ga confrontaties niet uit de weg.</li>
+                    {% for communicatie in communicatie %}
+                        <li>{{ communicatie }}</li>
+                    {% else %}
+                        <p>er zijn nog geen efficente manier voor gedrag</p>
+                    {% endfor %}
                 </ul>
             </section>
         </main>

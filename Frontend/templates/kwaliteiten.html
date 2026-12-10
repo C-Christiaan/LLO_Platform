@@ -10,15 +10,8 @@
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-           <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
+
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
@@ -45,21 +38,11 @@
             </div>
             <section class="panel"><!-- BACKEND: Kwaliteiten.Kwaliteiten -->
                 <ul class="bul">
-                    <li>Is prestatiegericht en competitief. Heeft veel ambitie en streeft naar succes.</li>
-                    <li>Is autonoom en vormt een eigen mening en visie. Laat zich niet snel beïnvloeden door anderen.
-                    </li>
-                    <li>Heeft veel zelfvertrouwen, is mentaal evenwichtig en heeft veel incasseringsvermogen.</li>
-                    <li>Kan goed doorzetten en laat zich niet weerhouden door tegenslag en obstakels. Rondt taken
-                        helemaal af.</li>
-                    <li>Is ondernemend en bruist van energie om zaken aan te pakken en te bereiken.</li>
-                    <li>Is assertief en geeft goed de eigen grenzen aan.</li>
-                    <li>Is plichtsgetrouw, komt afspraken na en past zich gemakkelijk aan kaders aan.</li>
-                    <li>Treedt vaak leidend op en trekt meer verantwoordelijkheden naar zich toe.</li>
-                    <li>Is stressbestendig en stabiel. Kan goed omgaan met externe druk.</li>
-                    <li>Is creatief en innovatief, flexibel en kan goed met chaos omgaan. Overziet het grote geheel.
-                    </li>
-                    <li>Kijkt feitelijk en zakelijk naar zaken en komt altijd snel “to the point”.</li>
-                    <li>Is bescheiden en niet afhankelijk van complimenten. Kan goed met kritiek omgaan.</li>
+                    {% for kwaliteit in kwaliteiten %}
+                        <li>{{kwaliteit}}</li>
+                    {% else %}
+                        <p>er zijn nog geen kwaliteiten</p>
+                    {% endfor %}
                 </ul>
             </section>
         </main>

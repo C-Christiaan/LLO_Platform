@@ -4,9 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from database.rapport import get_rapport_overzicht
-# Later per pagina een import toevoegen, bijvoorbeeld:
-# from database.kwaliteiten import get_kwaliteiten
+from database.ophalen import get_alles_ophalen
 
 BASIS = Path(__file__).resolve().parent.parent  # de map LLO_Platform/
 
@@ -37,18 +35,16 @@ def huidige_gebruiker_id():
 
 
 def basis_context(gebruiker_id: int):
-    """Gegevens die op ELKE pagina nodig zijn (topbar, naam, datum)."""
-    rapport = get_rapport_overzicht(gebruiker_id)
-    if not rapport:
+    """Alles wat de frontend nodig heeft, in één oproep."""
+    alles = get_alles_ophalen(gebruiker_id)
+    if not alles:
         raise HTTPException(status_code=404, detail="Geen rapport gevonden")
-    return {"rapport": rapport}
+    return alles
 
 
 def toon_overzicht(request: Request):
-    context = basis_context(huidige_gebruiker_id())
-    return templates.TemplateResponse(
-        request=request, name="index.html", context=context
-    )
+    # index.html is de inlogpagina en heeft geen database-gegevens nodig
+    return templates.TemplateResponse(request=request, name="index.html", context={})
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -66,12 +62,8 @@ def pagina(request: Request, pagina: str):
     if pagina not in PAGINAS:
         raise HTTPException(status_code=404, detail="Pagina niet gevonden")
 
-    gebruiker_id = huidige_gebruiker_id()
-    context = basis_context(gebruiker_id)
-
-    # Extra data per pagina: hier voeg je later database-aanroepen toe, bijvoorbeeld:
-    # if pagina == "kwaliteiten":
-    #     context["kwaliteiten"] = get_kwaliteiten(gebruiker_id)
+    context = basis_context(huidige_gebruiker_id())
+    context["actief"] = pagina  # alleen nodig voor het actieve menu-item in base.html
 
     return templates.TemplateResponse(
         request=request, name=f"{pagina}.html", context=context
