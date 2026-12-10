@@ -15,7 +15,7 @@
             <nav aria-label="Hoofdnavigatie">
                 <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
             </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
+            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
                     aria-hidden="true">MS</span></div>
         </div>
     </header>
@@ -45,16 +45,11 @@
             </div>
             <div class="grid2" style="grid-template-columns:2fr 1fr;align-items:start">
                 <section class="panel"><!-- BACKEND: LeerEnOntwikkelstijl.Uitleg -->
-                    <p>Hij is van huis uit een bescheiden “stille motor” en vindt het lastiger om met leerstof te
-                        experimenteren in het gezelschap van anderen. Zoek daarom naar leersituaties en oefenpartners
-                        waarbij hij zich prettig voelt.</p>
-                    <p>Hij is iemand van de grote lijnen en is flexibel van aard. Hij bepaalt het liefst zelf wat en hoe
-                        hij leert en in welk tempo. Maak afspraken op hoofdlijnen en vermijd detailplanningen.</p>
-                    <p>Onder druk en spanning blijft hij gemakkelijk leerprestaties leveren. Hij komt tot betere
-                        leerprestaties als hij scherpe deadlines stelt.</p>
-                    <p>Hij is ambitieus en wil graag presteren. Zorg dat leeractiviteiten voldoende uitdaging bieden.
-                        Voor betere leerresultaten is het handig dat hij regelmatig praat met mensen die al op een hoger
-                        niveau werken.</p>
+                    {% for leeromgeving in leer.alineas %}
+                        <p>{{leeromgeving}}</p>
+                    {% else %}
+                        <p>er is nog geen ideale werkomgeving aanwezig</p>
+                    {% endfor %}
                 </section>
                 <section class="panel">
                     <h2>Leerstijl</h2><!-- BACKEND: LeerEnOntwikkelstijl.Grafiek (JSON) -->

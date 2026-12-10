@@ -1,3 +1,4 @@
+DROP DATABASE IF EXISTS `lloPlatform`;
 CREATE DATABASE IF NOT EXISTS `lloPlatform`
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
@@ -34,6 +35,7 @@ CREATE TABLE `User` (
     User_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Username VARCHAR(255) NOT NULL,
     Role ENUM('werknemer', 'werkgever', 'admin') NOT NULL,
+    BedrijfsNaam VARCHAR(255),
     Email VARCHAR(255) UNIQUE NOT NULL,
     PasswordHash VARCHAR(255) NOT NULL,
     CreatedAt DATE NOT NULL,
@@ -45,6 +47,7 @@ CREATE TABLE `User` (
 
 CREATE TABLE Drijfveren (
     Drijfveer_id INT UNSIGNED NOT NULL,
+    UserId INT,
     Drijfveren VARCHAR(255) NOT NULL UNIQUE,
     CreatedAt DATE NOT NULL,
     PRIMARY KEY (Drijfveer_id)
@@ -56,6 +59,7 @@ CREATE TABLE Drijfveren (
 CREATE TABLE Competentie (
     Competentie_id INT UNSIGNED NOT NULL,
     Naam VARCHAR(255) NOT NULL UNIQUE,
+    UserId INT,
     PRIMARY KEY (Competentie_id)
 );
 
@@ -64,6 +68,7 @@ CREATE TABLE Competentie (
 
 CREATE TABLE ExtractieSchemaVersie (
     SchemaVersie_id INT UNSIGNED NOT NULL,
+    UserId INT,
     Versie VARCHAR(40) NOT NULL UNIQUE,
     VeldMapping JSON NOT NULL,
     VastgelegdOp DATETIME NOT NULL,
@@ -91,6 +96,7 @@ CREATE TABLE PdfUpload (
 
 CREATE TABLE PdfExtractie (
     Run_id INT UNSIGNED NOT NULL,
+    User_id INT,
     Upload_id INT UNSIGNED NOT NULL,
     SchemaVersie_id INT UNSIGNED NOT NULL,
     UitgevoerdOp DATETIME NOT NULL,
@@ -241,6 +247,7 @@ CREATE TABLE Opleiding (
 
 CREATE TABLE Onderdeel (
     Onderdeel_id INT UNSIGNED NOT NULL,
+    User_id INT,
     Rapport_id INT UNSIGNED NOT NULL,
     Drijfveer_id INT UNSIGNED NOT NULL,
     Onderdeel VARCHAR(255) NOT NULL,
@@ -265,6 +272,7 @@ CREATE TABLE Onderdeel (
 CREATE TABLE TalentenDNA (
     DNA_id INT UNSIGNED NOT NULL,
     Onderdeel_id INT UNSIGNED NOT NULL,
+    User_id INT,
     PRIMARY KEY (DNA_id),
 
     FOREIGN KEY (Onderdeel_id)
@@ -278,6 +286,7 @@ CREATE TABLE CompetentiePotentieel (
     Potentieel_id INT UNSIGNED NOT NULL,
     Rapport_id INT UNSIGNED NOT NULL,
     Competentie_id INT UNSIGNED NOT NULL,
+    User_id INT,
     Leerbaarheid DECIMAL(4,2) NOT NULL,
     Talentniveau ENUM('Veel talent', 'Talent') NOT NULL,
     PRIMARY KEY (Potentieel_id),
@@ -297,6 +306,7 @@ CREATE TABLE CompetentiePotentieelDrijfveer (
     Volgorde TINYINT UNSIGNED NOT NULL,
     DNA_id INT UNSIGNED NOT NULL,
     Omgekeerd BOOLEAN NOT NULL,
+    User_id INT,
 
     PRIMARY KEY (Potentieel_id, Volgorde),
 
