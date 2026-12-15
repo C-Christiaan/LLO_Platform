@@ -52,9 +52,13 @@
                         <h2>Skills-paspoorten</h2>
                         <p class="lead">Overzicht van beschikbare rapporten.</p>
                     </div>
-                    <label class="btn" for="rapport-bestand">Rapport aanmaken</label>
-                    <input id="rapport-bestand" type="file" accept=".pdf" hidden>
-                    <a class="btn" href="paspoort.html">Paspoort bekijken</a>
+                    <form action="/uploadfile/" method="post" enctype="multipart/form-data">
+                        <label for="rapport-bestand">Kandidaatrapport (PDF)</label>
+                        <input id="rapport-bestand" name="file" type="file" accept="application/pdf,.pdf" required>
+                        <label for="competentie-bestand">Talenten- en competentiepaspoort (PDF)</label>
+                        <input id="competentie-bestand" name="competentie_file" type="file" accept="application/pdf,.pdf" required>
+                        <button class="btn" type="submit">Uploaden en uitlezen</button>
+                    </form>
                 </div>
                 <div class="tbl-wrap">
                     <table>
