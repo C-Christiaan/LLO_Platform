@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from upload import router
 
 from database.ophalen import get_alles_ophalen
 
@@ -10,6 +11,7 @@ BASIS = Path(__file__).resolve().parent.parent  # de map LLO_Platform/
 
 # Geen /docs en /openapi.json openbaar
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(router)
 
 app.mount("/static", StaticFiles(directory=BASIS / "Frontend" / "static"), name="static")
 templates = Jinja2Templates(directory=BASIS / "Frontend" / "templates")
@@ -26,6 +28,7 @@ PAGINAS = {
     "werkervaring",
     "opleidingen",
     "paspoort",
+    "admin",
 }
 
 
