@@ -36,67 +36,96 @@
             <div class="page-head">
                 <div>
                     <h1>Beheeromgeving</h1>
-                    <p class="lead">Bekijk de status van skills-paspoorten en beheer de rapporten.</p>
+                    <p class="lead">Beheer gebruikers en zie wie een rapport heeft.</p>
                 </div>
             </div>
 
+            {% if melding %}<p role="status">{{ melding }}</p>{% endif %}
+
             <section class="summary" aria-label="Samenvatting">
-                <article class="stat"><strong>3</strong><span>Skills-paspoorten</span></article>
-                <article class="stat"><strong>2</strong><span>Compleet</span></article>
-                <article class="stat"><strong>1</strong><span>In behandeling</span></article>
+                <article class="stat"><strong>{{ gebruikers|length }}</strong><span>Gebruikers</span></article>
+                <article class="stat"><strong>{{ gebruikers|selectattr("rapportdatum")|list|length }}</strong><span>Met rapport</span></article>
+                <article class="stat"><strong>{{ gebruikers|rejectattr("rapportdatum")|list|length }}</strong><span>Zonder rapport</span></article>
             </section>
 
-            <section class="panel" id="paspoorten">
-                <div class="page-head">
-                    <div>
-                        <h2>Skills-paspoorten</h2>
-                        <p class="lead">Overzicht van beschikbare rapporten.</p>
-                    </div>
-                    <form action="/uploadfile/" method="post" enctype="multipart/form-data">
-                        <label for="rapport-bestand">Kandidaatrapport (PDF)</label>
-                        <input id="rapport-bestand" name="file" type="file" accept="application/pdf,.pdf" required>
-                        <label for="competentie-bestand">Talenten- en competentiepaspoort (PDF)</label>
-                        <input id="competentie-bestand" name="competentie_file" type="file" accept="application/pdf,.pdf" required>
-                        <button class="btn" type="submit">Uploaden en uitlezen</button>
-                    </form>
-                </div>
+            <section class="panel" id="gebruikers">
+                <h2>Gebruikers</h2>
                 <div class="tbl-wrap">
                     <table>
                         <thead>
                             <tr>
                                 <th scope="col">Naam</th>
+                                <th scope="col">E-mailadres</th>
+                                <th scope="col">Rol</th>
+                                <th scope="col">Bedrijf</th>
                                 <th scope="col">Rapportdatum</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Actie</th>
                             </tr>
                         </thead>
+                        <td>
+                            {% if g.rapportdatum and g.rol != "admin" %}<a class="link" href="/medewerker/{{ g.id }}/paspoort.html">Paspoort bekijken</a>
+                            {% else %}—{% endif %}
+                        </td>
                         <tbody>
+                            {% for g in gebruikers %}
                             <tr>
-                                <td class="n">Mats van Splunter</td>
-                                <td>09-11-2026</td>
-                                <td><span class="badge badge--ok">Compleet</span></td>
-                                <td><a class="link" href="paspoort.html">Openen</a></td>
+                                <td class="n">{{ g.naam }}</td>
+                                <td>{{ g.email }}</td>
+                                <td>{{ g.rol|capitalize }}</td>
+                                <td>{{ g.bedrijf or "—" }}</td>
+                                <td>{{ g.rapportdatum or "—" }}</td>
+                                <td>
+                                    {% if g.rapportdatum %}<span class="badge badge--ok">Rapport aanwezig</span>
+                                    {% else %}<span class="badge badge--wait">Geen rapport</span>{% endif %}
+                                </td>
                             </tr>
-                            <tr>
-                                <td class="n">Voorbeeldgebruiker</td>
-                                <td>—</td>
-                                <td><span class="badge badge--wait">In behandeling</span></td>
-                                <td>—</td>
-                            </tr>
-                            <tr>
-                                <td class="n">Voorbeeldgebruiker</td>
-                                <td>—</td>
-                                <td><span class="badge badge--ok">Compleet</span></td>
-                                <td><a class="link" href="paspoort.html">Openen</a></td>
-                            </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <section class="panel" id="beheerinfo">
-                <h2>Beheerinformatie</h2>
-                <p>Dit is een eerste visuele versie. De getoonde aantallen en statussen zijn voorbeeldgegevens; koppeling met echte gebruikers en rapporten kan later via de backend worden toegevoegd.</p>
+            <section class="panel" id="nieuw">
+                <h2>Gebruiker aanmaken</h2>
+                {% if fout %}<p role="alert">{{ fout }}</p>{% endif %}
+                <form class="form" method="post" action="/admin/gebruikers">
+                    <div class="row2">
+                        <div class="field">
+                            <label for="naam">Naam</label>
+                            <input id="naam" name="naam" value="{{ ingevuld.naam if ingevuld else '' }}" required>
+                        </div>
+                        <div class="field">
+                            <label for="email">E-mailadres</label>
+                            <input id="email" name="email" type="email" value="{{ ingevuld.email if ingevuld else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label for="rol">Rol</label>
+                            <select id="rol" name="rol" required>
+                                {% for r in rollen %}
+                                <option value="{{ r }}"{% if ingevuld and ingevuld.rol == r %} selected{% endif %}>{{ r|capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="bedrijf">Bedrijfsnaam (verplicht voor een werkgever)</label>
+                            <input id="bedrijf" name="bedrijf" value="{{ ingevuld.bedrijf if ingevuld else '' }}">
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label for="wachtwoord">Wachtwoord</label>
+                            <input id="wachtwoord" name="wachtwoord" type="password" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div class="field">
+                            <label for="wachtwoord2">Herhaal wachtwoord</label>
+                            <input id="wachtwoord2" name="wachtwoord2" type="password" minlength="8" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <div class="actions"><button class="btn" type="submit">Gebruiker aanmaken</button></div>
+                </form>
             </section>
         </main>
     </div>

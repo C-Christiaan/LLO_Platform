@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nog geen rapport – Skills-paspoort – Leven Lang Ontwikkelen</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="login-layout">
+        <section class="panel login-card">
+            <h1>Nog geen rapport</h1>
+            {% if bekijkt_ander %}
+            <p class="lead">Voor deze gebruiker is nog geen skills-paspoort beschikbaar.</p>
+            {% else %}
+            <p class="lead">Er is nog geen skills-paspoort voor jouw account. Neem contact op met {% if kijker_rol == "werknemer" %}je werkgever of {% endif %}de beheerder.</p>
+            {% endif %}
+            <div class="actions">
+                {% if kijker_rol == "admin" %}<a class="btn" href="/admin.html">Terug naar beheer</a>
+                {% elif kijker_rol == "werkgever" %}<a class="btn" href="/werkgever.html">Terug naar medewerkers</a>
+                {% else %}<a class="btn" href="/uitloggen">Uitloggen</a>{% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
