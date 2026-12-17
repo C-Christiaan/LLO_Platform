@@ -9,8 +9,16 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
-<body>    
-    {% include "navbar.html" %}
+<body class="page-competenties">
+    <header class="topbar">
+        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie">
+                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
+            </nav>
+            <div class="user"><span>{{ rapport.gebruikersnaam }}</span><span class="avatar"
+                    aria-hidden="true">MS</span></div>
+        </div>
+    </header>
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
