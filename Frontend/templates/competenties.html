@@ -1,3 +1,6 @@
+
+{% set lijst = comp["lijst"] %}
+
 <!DOCTYPE html>
 <html lang="nl">
 
@@ -5,23 +8,38 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#01bc9c">
+
     <title>Competenties – Skills-paspoort – Leven Lang Ontwikkelen</title>
+
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body class="page-competenties">
+
     <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
+        <div class="topbar__inner">
+
+            <a class="logo" href="/">Leven Lang Ontwikkelen</a>
+
             <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
+                <a href="/">Home</a>
+                <a href="paspoort.html" aria-current="page">Skills-paspoort</a>
             </nav>
-            <div class="user"><span>{{ rapport.gebruikersnaam }}</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
+
+            <div class="user">
+                <span>{{ rapport.gebruikersnaam }}</span>
+                <span class="avatar" aria-hidden="true">MS</span>
+            </div>
+
         </div>
     </header>
+
     <div class="layout">
+
         <aside class="side">
+
             <h2>Mijn skills-paspoort</h2>
+
             <ul>
                 <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="persoonlijkheid.html">Persoonlijkheid</a></li>
@@ -34,67 +52,124 @@
                 <li><a href="werkervaring.html">Werkervaring</a></li>
                 <li><a href="opleidingen.html">Opleidingen</a></li>
             </ul>
+
         </aside>
+
         <main>
-            <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Competenties</span></div>
+
+            <div class="crumbs">
+                <a href="paspoort.html">Skills-paspoort</a>
+                /
+                <span>Competenties</span>
+            </div>
+
             <div class="page-head">
                 <div>
                     <h1>Competenties</h1>
-                    <p class="lead">Je competentiepotentieel: de leerbaarheid per competentie, berekend uit je
-                        drijfveren.</p>
+
+                    <p class="lead">
+                        Je competentiepotentieel: de leerbaarheid per competentie,
+                        berekend uit je drijfveren.
+                    </p>
                 </div>
             </div>
 
-            {% set lijst = competentie_data.get("competenties", []) %}
-            {% set veel = lijst | selectattr("niveau", "equalto", "veel_talent") | list %}
-            {% set talent = lijst | selectattr("niveau", "equalto", "talent") | list %}
-            {% set matig = lijst | selectattr("niveau", "equalto", "matig_talent") | list %}
-            {% set weinig = lijst | selectattr("niveau", "equalto", "weinig_talent") | list %}
+            {# Competenties verdelen over de vier talentniveaus #}
+
+            {% set veel = lijst | selectattr("niveau", "equalto", "Veel talent") | list %}
+            {% set talent = lijst | selectattr("niveau", "equalto", "Talent") | list %}
+            {% set matig = lijst | selectattr("niveau", "equalto", "Matig talent") | list %}
+            {% set weinig = lijst | selectattr("niveau", "equalto", "Weinig talent") | list %}
 
             <section class="summary">
-                <div class="stat"><strong>{{ veel | length }}</strong><span>Veel talent</span></div>
-                <div class="stat"><strong>{{ talent | length }}</strong><span>Talent</span></div>
-                <div class="stat"><strong>{{ matig | length }}</strong><span>Matig talent</span></div>
-                <div class="stat"><strong>{{ weinig | length }}</strong><span>Weinig talent</span></div>
+
+                <div class="stat">
+                    <strong>{{ veel | length }}</strong>
+                    <span>Veel talent</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ talent | length }}</strong>
+                    <span>Talent</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ matig | length }}</strong>
+                    <span>Matig talent</span>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ weinig | length }}</strong>
+                    <span>Weinig talent</span>
+                </div>
+
             </section>
 
             <section class="panel">
+
                 <h2>Overzicht per talentniveau</h2>
+
                 {% for niveau, titel, punten in [
-                    ("veel_talent", "Veel talent", 4),
-                    ("talent", "Talent", 3),
-                    ("matig_talent", "Matig talent", 2),
-                    ("weinig_talent", "Weinig talent", 1)
+                    ("Veel talent", "Veel talent", 4),
+                    ("Talent", "Talent", 3),
+                    ("Matig talent", "Matig talent", 2),
+                    ("Weinig talent", "Weinig talent", 1)
                 ] %}
-                    {% set groep = competentie_data.get("competenties", [])
-                        | selectattr("niveau", "equalto", niveau)
-                        | list %}
+
+                    {% set groep = lijst | selectattr("niveau", "equalto", niveau) | list %}
 
                     {% if groep %}
+
                         <div class="lvl">
+
                             <strong>{{ titel }}</strong>
-                            <span class="dots" role="img" aria-label="{{ punten }} van 4">
+
+                            <span
+                                class="dots"
+                                role="img"
+                                aria-label="{{ punten }} van 4"
+                            >
                                 {% for punt in range(4) %}
                                     <i class="{% if punt < punten %}on{% endif %}"></i>
                                 {% endfor %}
                             </span>
+
                         </div>
 
                         <div class="tags" style="margin-bottom: 20px">
+
                             {% for item in groep %}
-                                <span class="tag">{{ item.competentie }}</span>
+                                <span class="tag">{{ item.naam }}</span>
                             {% endfor %}
+
                         </div>
+
                     {% endif %}
+
                 {% endfor %}
+
             </section>
+
             <section class="panel">
+
                 <h2>Leerbaarheid en drijfveren</h2>
-                <p>Leerbaarheid is het gemiddelde van de drijfveren erachter. Bij een omgekeerde drijfveer telt een lage
-                    score juist positief mee.</p>
-                <!-- BACKEND: CompetentiePotentieel + CompetentiePotentieelDrijfveer (Volgorde, Omgekeerd) -->
+
+                <p>
+                    Leerbaarheid is het gemiddelde van de drijfveren erachter.
+                    Bij een omgekeerde drijfveer telt een lage score juist
+                    positief mee.
+                </p>
+
+                <!--
+                    BACKEND:
+                    CompetentiePotentieel
+                    CompetentiePotentieelDrijfveer
+                    -->
+
                 <div class="tbl-wrap">
+
                     <table>
+
                         <thead>
                             <tr>
                                 <th>Competentie</th>
@@ -105,53 +180,90 @@
                                 <th>Drijfveer 3</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                            {% for item in competentie_data.get("competenties", []) %}
+
+                            {% for item in lijst %}
+
                                 {% set aantal_punten = {
-                                    "veel_talent": 4,
-                                    "talent": 3,
-                                    "matig_talent": 2,
-                                    "weinig_talent": 1
+                                    "Veel talent": 4,
+                                    "Talent": 3,
+                                    "Matig talent": 2,
+                                    "Weinig talent": 1
                                 }.get(item.niveau, 0) %}
-                                {% set niveau_naam = {
-                                    "veel_talent": "Veel talent",
-                                    "talent": "Talent",
-                                    "matig_talent": "Matig talent",
-                                    "weinig_talent": "Weinig talent"
-                                }.get(item.niveau, item.niveau) %}
+
+                                {% set drijfveer_lijst = item.drijfveren %}
 
                                 <tr>
-                                    <td class="n">{{ item.competentie }}</td>
-                                    <td>{{ item.leerbaarheid }}</td>
+
+                                    <td class="n">
+                                        {{ item.naam }}
+                                    </td>
+
                                     <td>
+                                        {{ item.leerbaarheid }}
+                                    </td>
+
+                                    <td>
+
                                         <span class="dots">
+
                                             {% for punt in range(4) %}
                                                 <i class="{% if punt < aantal_punten %}on{% endif %}"></i>
                                             {% endfor %}
+
                                         </span>
-                                        <small>{{ niveau_naam }}</small>
+
+                                        <small>{{ item.niveau }}</small>
+
                                     </td>
 
-                                    {% set drijfveer_lijst = item.drijfveren.items() | list %}
-
                                     {% for volgorde in range(3) %}
-                                        <td>
-                                            {% if drijfveer_lijst|length > volgorde %}
-                                                {% set drijfveer = drijfveer_lijst[volgorde] %}
-                                                <span class="chip">
-                                                    {{ drijfveer[0] }} <b>{{ drijfveer[1].score }}</b>
-                                                </span>
-                                            {% endif %}
-                                        </td>
-                                    {% endfor %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
-    </div>
-</body>
 
+                                        <td>
+
+                                            {% if drijfveer_lijst | length > volgorde %}
+
+                                                {% set drijfveer = drijfveer_lijst[volgorde] %}
+
+                                                <span class="chip">
+                                                    {{ drijfveer.naam }}
+                                                    <b>{{ drijfveer.cijfer }}</b>
+                                                </span>
+
+                                                {% if drijfveer.omgekeerd %}
+                                                    <small>(omgekeerd)</small>
+                                                {% endif %}
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    {% endfor %}
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="6">
+                                        Er zijn nog geen competenties beschikbaar.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
 </html>

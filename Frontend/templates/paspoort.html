@@ -1,3 +1,10 @@
+{% set paspoort_statistieken = {
+    "talenten": talenten | length,
+    "competenties_veel_talent": comp.niveaus["Veel talent"] | length,
+    "competenties_totaal": comp.totaal,
+    "consistentie": pers.consistentie
+} %}
+
 <!DOCTYPE html>
 <html lang="nl">
 
