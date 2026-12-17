@@ -36,47 +36,49 @@
                         drijfveren.</p>
                 </div>
             </div>
+
+            {% set lijst = competentie_data.get("competenties", []) %}
+            {% set veel = lijst | selectattr("niveau", "equalto", "veel_talent") | list %}
+            {% set talent = lijst | selectattr("niveau", "equalto", "talent") | list %}
+            {% set matig = lijst | selectattr("niveau", "equalto", "matig_talent") | list %}
+            {% set weinig = lijst | selectattr("niveau", "equalto", "weinig_talent") | list %}
+
             <section class="summary">
-                <div class="stat"><strong>11</strong><span>Veel talent</span></div>
-                <div class="stat"><strong>21</strong><span>Talent</span></div>
-                <div class="stat"><strong>8</strong><span>Matig talent</span></div>
-                <div class="stat"><strong>5</strong><span>Weinig talent</span></div>
+                <div class="stat"><strong>{{ veel | length }}</strong><span>Veel talent</span></div>
+                <div class="stat"><strong>{{ talent | length }}</strong><span>Talent</span></div>
+                <div class="stat"><strong>{{ matig | length }}</strong><span>Matig talent</span></div>
+                <div class="stat"><strong>{{ weinig | length }}</strong><span>Weinig talent</span></div>
             </section>
+
             <section class="panel">
                 <h2>Overzicht per talentniveau</h2>
-                <div class="lvl"><strong>Veel talent</strong><span class="dots" role="img" aria-label="4 van 4"><i
-                            class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
-                <div class="tags" style="margin-bottom:20px"><span class="tag">Stressbestendigheid</span><span
-                        class="tag">Initiatief</span><span class="tag">Leervermogen</span><span
-                        class="tag">Prestatiemotivatie</span><span class="tag">Ambitie</span><span
-                        class="tag">Ondernemerschap</span><span class="tag">Energie</span><span
-                        class="tag">Vasthoudendheid</span><span class="tag">Verantwoordelijkheid</span><span
-                        class="tag">Aanpassingsvermogen</span><span class="tag">Onafhankelijkheid</span></div>
-                <div class="lvl"><strong>Talent</strong><span class="dots" role="img" aria-label="3 van 4"><i
-                            class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
-                <div class="tags" style="margin-bottom:20px"><span class="tag">Innoverend vermogen</span><span
-                        class="tag">Commercieel vermogen</span><span class="tag">Creativiteit</span><span
-                        class="tag">Groepsgericht leidinggeven</span><span class="tag">Leidinggeven</span><span
-                        class="tag">Resultaatgerichtheid</span><span class="tag">Visie</span><span
-                        class="tag">Assertiviteit</span><span class="tag">Durf</span><span
-                        class="tag">Besluitvaardigheid</span><span class="tag">Oordeelsvorming</span><span
-                        class="tag">Organisatiesensitiviteit</span><span class="tag">Flexibel gedrag</span><span
-                        class="tag">Overtuigingskracht</span><span class="tag">Omgevingsbewustzijn</span><span
-                        class="tag">Presenteren</span><span class="tag">Kwaliteitsgerichtheid</span><span
-                        class="tag">Discipline</span><span class="tag">Managementidentificatie</span><span
-                        class="tag">Optreden</span><span class="tag">Samenwerken</span></div>
-                <div class="lvl"><strong>Matig talent</strong><span class="dots" role="img" aria-label="2 van 4"><i
-                            class="on"></i><i class="on"></i><i></i><i></i></span></div>
-                <div class="tags" style="margin-bottom:20px"><span class="tag">Delegeren</span><span
-                        class="tag">Onderhandelen</span><span class="tag">Plannen & organiseren</span><span
-                        class="tag">Sociabiliteit</span><span class="tag">Voortgangscontrole</span><span
-                        class="tag">Klantgerichtheid</span><span class="tag">Coachen</span><span class="tag">Ontwikkelen
-                        van medewerkers</span></div>
-                <div class="lvl"><strong>Weinig talent</strong><span class="dots" role="img" aria-label="1 van 4"><i
-                            class="on"></i><i></i><i></i><i></i></span></div>
-                <div class="tags" style="margin-bottom:20px"><span class="tag">Conflicthantering</span><span
-                        class="tag">Netwerken</span><span class="tag">Aandacht voor details</span><span
-                        class="tag">Inlevingsvermogen</span><span class="tag">Luisteren</span></div>
+                {% for niveau, titel, punten in [
+                    ("veel_talent", "Veel talent", 4),
+                    ("talent", "Talent", 3),
+                    ("matig_talent", "Matig talent", 2),
+                    ("weinig_talent", "Weinig talent", 1)
+                ] %}
+                    {% set groep = competentie_data.get("competenties", [])
+                        | selectattr("niveau", "equalto", niveau)
+                        | list %}
+
+                    {% if groep %}
+                        <div class="lvl">
+                            <strong>{{ titel }}</strong>
+                            <span class="dots" role="img" aria-label="{{ punten }} van 4">
+                                {% for punt in range(4) %}
+                                    <i class="{% if punt < punten %}on{% endif %}"></i>
+                                {% endfor %}
+                            </span>
+                        </div>
+
+                        <div class="tags" style="margin-bottom: 20px">
+                            {% for item in groep %}
+                                <span class="tag">{{ item.competentie }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
             </section>
             <section class="panel">
                 <h2>Leerbaarheid en drijfveren</h2>
@@ -96,427 +98,46 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td class="n">Stressbestendigheid</td>
-                                <td>8</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Stressbestendig & druk <b>8</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Initiatief</td>
-                                <td>7.5</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Leervermogen</td>
-                                <td>7.5</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Volharding <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Prestatiemotivatie</td>
-                                <td>7.5</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Ambitie</td>
-                                <td>7.33</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Volharding <b>7</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Ondernemerschap</td>
-                                <td>7.33</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Energie</td>
-                                <td>7</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Volharding <b>7</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Vasthoudendheid</td>
-                                <td>7</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Volharding <b>7</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Verantwoordelijkheid</td>
-                                <td>7</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Eigenwaarde <b>7</b></span></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                                <td><span class="chip">Verantwoording & leiderschap <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Aanpassingsvermogen</td>
-                                <td>6.5</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip rev">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip">Afwisseling <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Onafhankelijkheid</td>
-                                <td>6.5</td>
-                                <td><span class="dots" role="img" aria-label="4 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i class="on"></i></span> <small>Veel
-                                        talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip rev">Steunbehoefte <b>4</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Innoverend vermogen</td>
-                                <td>6.33</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                                <td><span class="chip">Pragmatisme <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Commercieel vermogen</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Creativiteit</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip rev">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip rev">Conformeren <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Groepsgericht leidinggeven</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                                <td><span class="chip">Verantwoording & leiderschap <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Leidinggeven</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Dominantie <b>6</b></span></td>
-                                <td><span class="chip">Verantwoording & leiderschap <b>7</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Resultaatgerichtheid</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Ambitie & uitdaging <b>8</b></span></td>
-                                <td><span class="chip">Pragmatisme <b>5</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Visie</td>
-                                <td>6</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Afwisseling <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Assertiviteit</td>
-                                <td>5.67</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Dominantie <b>6</b></span></td>
-                                <td><span class="chip">Confrontatie <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Durf</td>
-                                <td>5.67</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Eigenwaarde <b>7</b></span></td>
-                                <td><span class="chip rev">Conformeren <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Besluitvaardigheid</td>
-                                <td>5.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Besluiten nemen <b>4</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Oordeelsvorming</td>
-                                <td>5.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Onafhankelijk denken & handelen <b>7</b></span></td>
-                                <td><span class="chip">Besluiten nemen <b>4</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Organisatiesensitiviteit</td>
-                                <td>5.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Flexibel gedrag</td>
-                                <td>5.33</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip rev">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip rev">Conformeren <b>7</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Overtuigingskracht</td>
-                                <td>5.33</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Extraversie <b>3</b></span></td>
-                                <td><span class="chip">Dominantie <b>6</b></span></td>
-                                <td><span class="chip">Energie & actie <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Omgevingsbewustzijn</td>
-                                <td>5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Afwisseling <b>5</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Presenteren</td>
-                                <td>5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Extraversie <b>3</b></span></td>
-                                <td><span class="chip">Eigenwaarde <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Kwaliteitsgerichtheid</td>
-                                <td>4.67</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip rev">Afwisseling <b>5</b></span></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Discipline</td>
-                                <td>4.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Managementidentificatie</td>
-                                <td>4.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Ontzag <b>2</b></span></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Optreden</td>
-                                <td>4.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Conformeren <b>7</b></span></td>
-                                <td><span class="chip">Aanzienbehoefte <b>2</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Samenwerken</td>
-                                <td>4.5</td>
-                                <td><span class="dots" role="img" aria-label="3 van 4"><i class="on"></i><i
-                                            class="on"></i><i class="on"></i><i></i></span> <small>Talent</small></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Hulpverlenen <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Delegeren</td>
-                                <td>4</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip rev">Hulpverlenen <b>5</b></span></td>
-                                <td><span class="chip rev">Verantwoording & leiderschap <b>7</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Onderhandelen</td>
-                                <td>4</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td><span class="chip">Dominantie <b>6</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Plannen & organiseren</td>
-                                <td>3.5</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Sociabiliteit</td>
-                                <td>3.5</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Extraversie <b>3</b></span></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Voortgangscontrole</td>
-                                <td>3.5</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Orde & structuur <b>2</b></span></td>
-                                <td><span class="chip">Doelgerichtheid <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Klantgerichtheid</td>
-                                <td>3.33</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td><span class="chip">Hulpverlenen <b>5</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Coachen</td>
-                                <td>3</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td><span class="chip">Hulpverlenen <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Ontwikkelen van medewerkers</td>
-                                <td>3</td>
-                                <td><span class="dots" role="img" aria-label="2 van 4"><i class="on"></i><i
-                                            class="on"></i><i></i><i></i></span> <small>Matig talent</small></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td><span class="chip">Hulpverlenen <b>5</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Conflicthantering</td>
-                                <td>2.67</td>
-                                <td><span class="dots" role="img" aria-label="1 van 4"><i
-                                            class="on"></i><i></i><i></i><i></i></span> <small>Weinig talent</small>
-                                </td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td><span class="chip rev">Confrontatie <b>7</b></span></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Netwerken</td>
-                                <td>2.5</td>
-                                <td><span class="dots" role="img" aria-label="1 van 4"><i
-                                            class="on"></i><i></i><i></i><i></i></span> <small>Weinig talent</small>
-                                </td>
-                                <td><span class="chip">Sociabiliteit & contact <b>4</b></span></td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Aandacht voor details</td>
-                                <td>2</td>
-                                <td><span class="dots" role="img" aria-label="1 van 4"><i
-                                            class="on"></i><i></i><i></i><i></i></span> <small>Weinig talent</small>
-                                </td>
-                                <td><span class="chip">Orde & structuur <b>2</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Inlevingsvermogen</td>
-                                <td>1</td>
-                                <td><span class="dots" role="img" aria-label="1 van 4"><i
-                                            class="on"></i><i></i><i></i><i></i></span> <small>Weinig talent</small>
-                                </td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td class="n">Luisteren</td>
-                                <td>1</td>
-                                <td><span class="dots" role="img" aria-label="1 van 4"><i
-                                            class="on"></i><i></i><i></i><i></i></span> <small>Weinig talent</small>
-                                </td>
-                                <td><span class="chip">Sociale empathie <b>1</b></span></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
+                            {% for item in competentie_data.get("competenties", []) %}
+                                {% set aantal_punten = {
+                                    "veel_talent": 4,
+                                    "talent": 3,
+                                    "matig_talent": 2,
+                                    "weinig_talent": 1
+                                }.get(item.niveau, 0) %}
+                                {% set niveau_naam = {
+                                    "veel_talent": "Veel talent",
+                                    "talent": "Talent",
+                                    "matig_talent": "Matig talent",
+                                    "weinig_talent": "Weinig talent"
+                                }.get(item.niveau, item.niveau) %}
+
+                                <tr>
+                                    <td class="n">{{ item.competentie }}</td>
+                                    <td>{{ item.leerbaarheid }}</td>
+                                    <td>
+                                        <span class="dots">
+                                            {% for punt in range(4) %}
+                                                <i class="{% if punt < aantal_punten %}on{% endif %}"></i>
+                                            {% endfor %}
+                                        </span>
+                                        <small>{{ niveau_naam }}</small>
+                                    </td>
+
+                                    {% set drijfveer_lijst = item.drijfveren.items() | list %}
+
+                                    {% for volgorde in range(3) %}
+                                        <td>
+                                            {% if drijfveer_lijst|length > volgorde %}
+                                                {% set drijfveer = drijfveer_lijst[volgorde] %}
+                                                <span class="chip">
+                                                    {{ drijfveer[0] }} <b>{{ drijfveer[1].score }}</b>
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>

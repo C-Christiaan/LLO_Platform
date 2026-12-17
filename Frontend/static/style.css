@@ -56,16 +56,19 @@ a {
 }
 
 .topbar__inner {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 14px clamp(16px, 2vw, 32px);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
 .logo {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: .2px;
@@ -90,13 +93,21 @@ a {
 }
 
 .user {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: .9rem;
 }
 
+.user > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .avatar {
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -109,12 +120,27 @@ a {
 
 /* ---------- Layout ---------- */
 .layout {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 32px clamp(16px, 2vw, 32px) 64px;
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 32px;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.layout > main,
+.layout > aside,
+.panel,
+.stat,
+.card,
+.grid2 > *,
+.hero > *,
+.row2 > * {
+  min-width: 0;
+}
+
+main {
+  overflow-wrap: anywhere;
 }
 
 .side {
@@ -192,7 +218,7 @@ a {
 
 h1 {
   margin: 0 0 4px;
-  font-size: 1.9rem;
+  font-size: clamp(1.6rem, 2.4vw, 1.9rem);
   line-height: 1.2;
 }
 
@@ -233,8 +259,8 @@ h1 {
 /* ---------- Samenvatting ---------- */
 .summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
   margin-bottom: 24px;
 }
 
@@ -289,6 +315,7 @@ h1 {
 }
 
 select {
+  max-width: 100%;
   padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -320,7 +347,7 @@ select {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 
@@ -340,6 +367,7 @@ select {
 
 .card__top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
@@ -407,6 +435,8 @@ select {
 
 .card__foot {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-top: auto;
@@ -438,7 +468,7 @@ select {
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .side {
@@ -447,6 +477,7 @@ select {
 
   .side ul {
     grid-auto-flow: column;
+    grid-auto-columns: max-content;
     overflow-x: auto;
     padding-bottom: 4px;
   }
@@ -477,7 +508,7 @@ select {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: clamp(14px, 1.5vw, 24px);
   margin-bottom: 20px
 }
 
@@ -497,8 +528,13 @@ select {
 
 .grid2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 20px
+}
+
+.grid2--detail {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
 }
 
 .list {
@@ -509,6 +545,7 @@ select {
 
 .list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
@@ -542,6 +579,8 @@ select {
 }
 
 .tag {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   background: var(--primary-light);
   color: var(--primary-dark);
   padding: 4px 12px;
@@ -552,13 +591,13 @@ select {
 
 .hero {
   display: grid;
-  grid-template-columns: 1fr minmax(260px, 420px);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 24px;
   align-items: center
 }
 
 .hero h1 {
-  font-size: 2.1rem
+  font-size: clamp(1.6rem, 2.8vw, 2.1rem)
 }
 
 .meta {
@@ -641,7 +680,7 @@ select {
 
 .drow {
   display: grid;
-  grid-template-columns: minmax(150px, 1.1fr) auto 2fr;
+  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 2fr);
   gap: 8px 20px;
   align-items: center;
   padding: 14px 0;
@@ -684,6 +723,8 @@ select {
 }
 
 .tbl-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto
 }
 
@@ -761,6 +802,67 @@ td.n {
   font-family: var(--font)
 }
 
+/* ---------- Leer- en ontwikkelstijl ---------- */
+.learning-style {
+  margin: 0;
+}
+
+.learning-style__chart {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.learning-style__background {
+  fill: #293744;
+}
+
+.learning-style__labels {
+  fill: #b3c5d5;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.learning-style__grid {
+  fill: #3d4f60;
+}
+
+.learning-style__position {
+  fill: var(--primary);
+}
+
+.learning-style__caption {
+  margin-top: 16px;
+  font-size: .88rem;
+}
+
+.learning-style__scores {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.learning-style__scores > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.learning-style__scores dt,
+.learning-style__scores dd {
+  margin: 0;
+}
+
+.learning-style__scores dd {
+  font-weight: 600;
+}
+
 .quad line,
 .quad rect {
   stroke: var(--line);
@@ -802,12 +904,14 @@ td.n {
 }
 
 .form {
+  min-width: 0;
   display: grid;
   gap: 16px;
   max-width: 640px
 }
 
 .field {
+  min-width: 0;
   display: grid;
   gap: 6px
 }
@@ -820,6 +924,8 @@ td.n {
 .field input,
 .field select,
 .field textarea {
+  min-width: 0;
+  max-width: 100%;
   padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -831,8 +937,26 @@ td.n {
 
 .row2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px
+}
+
+.login-layout {
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 64px) clamp(16px, 2vw, 32px) 64px;
+}
+
+.login-card .lead {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1100px) {
+  .grid2--detail,
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .actions {
@@ -856,10 +980,6 @@ td.n {
 }
 
 @media(max-width:860px) {
-  .hero {
-    grid-template-columns: 1fr
-  }
-
   .drow {
     grid-template-columns: 1fr
   }
@@ -869,8 +989,87 @@ td.n {
   }
 }
 
-@media(max-width:600px) {
+/* ---------- Kleine schermen ---------- */
+@media (max-width: 600px) {
   .row2 {
-    grid-template-columns: 1fr
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .logo {
+    flex: 1 1 14rem;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary > .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Competentietabel ---------- */
+.page-competenties .summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.page-competenties .tags {
+  margin-bottom: 20px;
+}
+
+.page-competenties .tags:last-child {
+  margin-bottom: 0;
+}
+
+.page-competenties table {
+  min-width: 64rem;
+  table-layout: fixed;
+}
+
+.page-competenties th,
+.page-competenties td {
+  overflow-wrap: anywhere;
+}
+
+.page-competenties th:first-child {
+  width: 22%;
+}
+
+.page-competenties th:nth-child(2) {
+  width: 10%;
+}
+
+.page-competenties th:nth-child(3) {
+  width: 14%;
+}
+
+.page-competenties th:nth-child(n+4) {
+  width: 18%;
+}
+
+.page-competenties .chip {
+  max-width: 100%;
+  white-space: normal;
+  border-radius: 12px;
+}
+
+.page-competenties .chip b {
+  flex-shrink: 0;
+}
+
+.page-competenties .chip.rev {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 6px;
+}
+
+.page-competenties .chip.rev::after {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1100px) {
+  .page-competenties .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
