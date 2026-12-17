@@ -24,7 +24,7 @@ BASIS = Path(__file__).resolve().parent.parent
 
 # Geen /docs en /openapi.json openbaar
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-
+app.include_router(router)
 app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
