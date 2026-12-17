@@ -36,15 +36,28 @@
                     <p class="lead">Waar je sterk in bent.</p>
                 </div>
             </div>
-            <section class="panel"><!-- BACKEND: Kwaliteiten.Kwaliteiten -->
-                <ul class="bul">
-                    {% for kwaliteit in kwaliteiten %}
-                        <li>{{kwaliteit}}</li>
-                    {% else %}
-                        <p>er zijn nog geen kwaliteiten</p>
-                    {% endfor %}
-                </ul>
-            </section>
+            <div class="grid2">
+                <section class="panel">
+                    <h2>Kwaliteiten</h2>
+                    <ul class="bul">
+                        {% for kwaliteit in kwaliteiten %}
+                            <li>{{ kwaliteit }}</li>
+                        {% else %}
+                            <li>Nog geen kwaliteiten beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section class="panel">
+                    <h2>Mogelijke valkuilen</h2>
+                    <ul class="bul">
+                        {% for valkuil in valkuilen %}
+                            <li>{{ valkuil }}</li>
+                        {% else %}
+                            <li>Nog geen valkuilen beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
         </main>
     </div>
 </body>

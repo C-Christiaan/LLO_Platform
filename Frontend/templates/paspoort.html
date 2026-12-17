@@ -40,7 +40,7 @@
                         {% for talent in talenten %}
                             <span class="tag tag--{{ talent.niveau }}"
                                 title="{{ talent.naam }}: {{ talent.cijfer }} van 9">
-                                {{ talent.naam }}
+                                {{ talent.profiel or talent.naam }}
                             </span>
                         {% else %}
                             <span class="meta">Geen opvallende talenten gevonden.</span>
@@ -55,10 +55,10 @@
                 </div>
             </section>
             <section class="summary">
-                <div class="stat"><strong>22</strong><span>Talenten gemeten</span></div>
-                <div class="stat"><strong>11</strong><span>Competenties met veel talent</span></div>
-                <div class="stat"><strong>45</strong><span>Competenties in totaal</span></div>
-                <div class="stat"><strong>6</strong><span>Consistentiescore (van 10)</span></div>
+                <div class="stat"><strong>{{ paspoort_statistieken.talenten }}</strong><span>Talenten gemeten</span></div>
+                <div class="stat"><strong>{{ paspoort_statistieken.competenties_veel_talent }}</strong><span>Competenties met veel talent</span></div>
+                <div class="stat"><strong>{{ paspoort_statistieken.competenties_totaal }}</strong><span>Competenties in totaal</span></div>
+                <div class="stat"><strong>{{ paspoort_statistieken.consistentie if paspoort_statistieken.consistentie is not none else "—" }}</strong><span>Consistentiescore (van 10)</span></div>
             </section>
             <div class="cards"><a class="card cardlink" href="persoonlijkheid.html">
                     <h3>Persoonlijkheid</h3>

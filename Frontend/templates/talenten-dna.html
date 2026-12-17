@@ -40,7 +40,11 @@
                 <h2>TMA radar</h2>
                 <div style="max-width:760px;margin:auto">
                     {% from "_radar.html" import radar as teken_radar %}
-                    {{ teken_radar(radar, viewbox="0 0 860 760", labels=True) }}
+                    {% if radar.sectoren %}
+                        {{ teken_radar(radar, viewbox="0 0 860 760", labels=True) }}
+                    {% else %}
+                        <p>Er zijn nog geen talentscores beschikbaar voor dit rapport.</p>
+                    {% endif %}
                 </div>
             </section>
             <section class="panel">
@@ -90,195 +94,46 @@
                     </table>
                 </div>
             </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#ee7552">Emotionele balans</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Eigenwaarde</strong><small>Zelfvertrouwen</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#ee7552" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Zelfvertrouwen, optimistisch, kans op zelfoverschatting, veerkrachtig.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Ontzag</strong><small>Gelijkwaardig</small></div>
-                    <div class="what"><span class="score-num">2</span><span class="score" style="--c:#ee7552" role="img"
-                            aria-label="Score 2 van 9"><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Gelijkwaardig, relativeert hiërarchie, benadert hoger geplaatsten makkelijk.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Steunbehoefte</strong></div>
-                    <div class="what"><span class="score-num">4</span><span class="score" style="--c:#ee7552" role="img"
-                            aria-label="Score 4 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Balans tussen behoefte aan ondersteuning en zelfstandigheid; weet wanneer support te vragen.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Stressbestendig & druk</strong><small>Stabiel</small></div>
-                    <div class="what"><span class="score-num">8</span><span class="score" style="--c:#ee7552" role="img"
-                            aria-label="Score 8 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i></span></div>
-                    <p>Zeer stabiel, soms stoïcijns, relativeert klachten en problemen, presteert bij druk.</p>
-                </div>
-            </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#f8b500">Motieven</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Aanzienbehoefte</strong><small>Bescheiden</small></div>
-                    <div class="what"><span class="score-num">2</span><span class="score" style="--c:#f8b500" role="img"
-                            aria-label="Score 2 van 9"><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Bescheiden, hecht minder waarde aan persoonlijke status, nuchter, gaat beter met feedback om.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Afwisseling</strong></div>
-                    <div class="what"><span class="score-num">5</span><span class="score" style="--c:#f8b500" role="img"
-                            aria-label="Score 5 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Focus en variatie in balans, gezond nieuwsgierig, redelijk zicht op omgeving.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Ambitie & uitdaging</strong><small>Prestatiegericht</small></div>
-                    <div class="what"><span class="score-num">8</span><span class="score" style="--c:#f8b500" role="img"
-                            aria-label="Score 8 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i></span></div>
-                    <p>Zeer ambitieus, competitief, vaker fanatiek, houdt van uitdagingen en presteren.</p>
-                </div>
-            </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#aecd45">Sociale talenten</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Conformeren</strong><small>Plichtsgetrouw</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#aecd45" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Meer formeel, principieel en integer, houdt zich vast aan regels en procedures.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Extraversie</strong><small>Ruimtegevend</small></div>
-                    <div class="what"><span class="score-num">3</span><span class="score" style="--c:#aecd45" role="img"
-                            aria-label="Score 3 van 9"><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Onopvallend, acteert liever op de achtergrond, profileert zich minder, geeft anderen ruimte.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Hulpverlenen</strong></div>
-                    <div class="what"><span class="score-num">5</span><span class="score" style="--c:#aecd45" role="img"
-                            aria-label="Score 5 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Functioneel hulpbereid, gaat uit van eigen verantwoordelijkheid.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Sociale empathie</strong><small>Feitelijk</small></div>
-                    <div class="what"><span class="score-num">1</span><span class="score" style="--c:#aecd45" role="img"
-                            aria-label="Score 1 van 9"><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Feitelijk en functioneel, reageert op zichtbaar gedrag, rechtlijnig, prevaleert zakelijk belang.
-                    </p>
-                </div>
-                <div class="drow">
-                    <div><strong>Sociabiliteit & contact</strong></div>
-                    <div class="what"><span class="score-num">4</span><span class="score" style="--c:#aecd45" role="img"
-                            aria-label="Score 4 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Balans tussen op zichzelf en op anderen gericht zijn, redelijk communicatie- en teamgericht.</p>
-                </div>
-            </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#d0408c">Beïnvloedende talenten</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Dominantie</strong></div>
-                    <div class="what"><span class="score-num">6</span><span class="score" style="--c:#d0408c" role="img"
-                            aria-label="Score 6 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
-                    <p>Vindt evenwicht tussen subtiel en dominant beïnvloeden, functioneel directief.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Energie & actie</strong><small>Ondernemend</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#d0408c" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Ondernemend, snel verveeld, ongeduldig, enthousiast, initiatiefrijk, zeer energievol.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Confrontatie</strong><small>Assertief</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#d0408c" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Confronterend, assertief, bewaakt eigen grenzen, sneller geagiteerd, spreekt frictie duidelijk
-                        uit.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Volharding</strong><small>Doorzetten</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#d0408c" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Vastbijten, houdt van doorwerken, taken afronden, hindernissen overwinnen.</p>
-                </div>
-            </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#4fb47c">Leidinggevende talenten</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Besluiten nemen</strong></div>
-                    <div class="what"><span class="score-num">4</span><span class="score" style="--c:#4fb47c" role="img"
-                            aria-label="Score 4 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Balans tussen snel beslissen en overwegen, kan van mening veranderen.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Onafhankelijk denken & handelen</strong><small>Autonoom</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#4fb47c" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Vrij, autonoom, denkt en handelt vanuit eigen kaders, sterke eigen mening, soms solistisch.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Verantwoording & leiderschap</strong><small>Leidend</small></div>
-                    <div class="what"><span class="score-num">7</span><span class="score" style="--c:#4fb47c" role="img"
-                            aria-label="Score 7 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i></i><i></i></span></div>
-                    <p>Is graag voor zaken verantwoordelijk, neemt het voortouw, treedt vaak leidend op.</p>
-                </div>
-            </section>
-            <section class="panel">
-                <h2 class="dim" style="--c:#0083c8">Organisatorische talenten</h2>
-                <!-- BACKEND: Onderdeel (Onderdeel, Talent, Uitkomst, TalentCijfer, Samenvatting, Toelichting) -->
-                <div class="drow">
-                    <div><strong>Doelgerichtheid</strong></div>
-                    <div class="what"><span class="score-num">5</span><span class="score" style="--c:#0083c8" role="img"
-                            aria-label="Score 5 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Gemiddeld doelgericht, heeft enige richting nodig, kan van doelen afwijken.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Orde & structuur</strong><small>Creatief</small></div>
-                    <div class="what"><span class="score-num">2</span><span class="score" style="--c:#0083c8" role="img"
-                            aria-label="Score 2 van 9"><i class="on"></i><i
-                                class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Focus op grote lijnen, creatief, soms slordig, flexibel in werkwijze.</p>
-                </div>
-                <div class="drow">
-                    <div><strong>Pragmatisme</strong></div>
-                    <div class="what"><span class="score-num">5</span><span class="score" style="--c:#0083c8" role="img"
-                            aria-label="Score 5 van 9"><i class="on"></i><i class="on"></i><i class="on"></i><i
-                                class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
-                    <p>Theorie en praktijk in balans, snapt waarde van rituelen, zowel abstract als concreet.</p>
-                </div>
-            </section>
+            {% if tma_dimensies %}
+                {% for dimensie in tma_dimensies %}
+                    <section class="panel">
+                        <h2 class="dim" style="--c:{{ dimensie.kleur }}">{{ dimensie.titel }}</h2>
+
+                        {% if dimensie.samenvatting %}
+                            <p>{{ dimensie.samenvatting | join(" ") }}</p>
+                        {% endif %}
+
+                        {% for talent in dimensie.talenten %}
+                            <div class="drow">
+                                <div>
+                                    <strong>{{ talent.naam }}</strong>
+                                    {% if talent.profiel %}
+                                        <small>{{ talent.profiel }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="what">
+                                    {% if talent.score is not none %}
+                                        <span class="score-num">{{ talent.score }}</span>
+                                        <span class="score" style="--c:{{ dimensie.kleur }}" role="img"
+                                              aria-label="Score {{ talent.score }} van 9">
+                                            {% for punt in range(1, 10) %}
+                                                <i class="{% if punt <= talent.score %}on{% endif %}"></i>
+                                            {% endfor %}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if talent.beschrijving %}
+                                    <p>{{ talent.beschrijving }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endfor %}
+            {% else %}
+                <section class="panel">
+                    <p>Er zijn nog geen talentgegevens beschikbaar voor dit rapport.</p>
+                </section>
+            {% endif %}
         </main>
     </div>
 </body>

@@ -35,16 +35,28 @@
                     <p class="lead">Zo communiceren anderen het meest effectief met jou.</p>
                 </div>
             </div>
-            <section class="panel">
-                <h2>Effectief communicatiegedrag</h2><!-- BACKEND: Communicatie.Effectief -->
-                <ul class="bul">
-                    {% for communicatie in communicatie %}
-                        <li>{{ communicatie }}</li>
-                    {% else %}
-                        <p>er zijn nog geen efficente manier voor gedrag</p>
-                    {% endfor %}
-                </ul>
-            </section>
+            <div class="grid2">
+                <section class="panel">
+                    <h2>Effectief communicatiegedrag</h2>
+                    <ul class="bul">
+                        {% for gedrag in communicatie_data.effectief %}
+                            <li>{{ gedrag }}</li>
+                        {% else %}
+                            <li>Nog geen informatie beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section class="panel">
+                    <h2>Te vermijden communicatiegedrag</h2>
+                    <ul class="bul">
+                        {% for gedrag in communicatie_data.vermijden %}
+                            <li>{{ gedrag }}</li>
+                        {% else %}
+                            <li>Nog geen informatie beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
         </main>
     </div>
 </body>

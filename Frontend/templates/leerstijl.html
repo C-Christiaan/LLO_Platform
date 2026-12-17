@@ -35,27 +35,26 @@
                     <p class="lead">Zo leer en ontwikkel je jezelf het beste.</p>
                 </div>
             </div>
-            <div class="grid2" style="grid-template-columns:2fr 1fr;align-items:start">
-                <section class="panel"><!-- BACKEND: LeerEnOntwikkelstijl.Uitleg -->
-                    {% for leeromgeving in leer.alineas %}
-                        <p>{{leeromgeving}}</p>
-                    {% else %}
-                        <p>er is nog geen ideale werkomgeving aanwezig</p>
-                    {% endfor %}
+            <div class="grid2">
+                <section class="panel">
+                    <h2>Leer- en ontwikkelstijl</h2>
+                    <ul class="bul">
+                        {% for onderdeel in pdf_leerstijl %}
+                            <li>{{ onderdeel }}</li>
+                        {% else %}
+                            <li>Nog geen informatie beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
                 </section>
                 <section class="panel">
-                    <h2>Leerstijl</h2><!-- BACKEND: LeerEnOntwikkelstijl.Grafiek (JSON) -->
-                    <svg class="quad" viewBox="0 0 240 240" role="img"
-                        aria-label="Leerstijl: in balans tussen theoretisch en praktisch, richting creatief">
-                        <rect x="30" y="30" width="180" height="180" />
-                        <line x1="30" y1="120" x2="210" y2="120" />
-                        <line x1="120" y1="30" x2="120" y2="210" />
-                        <text x="120" y="20" text-anchor="middle">Gestructureerd</text><text x="120" y="228"
-                            text-anchor="middle">Creatief</text><text x="26" y="124" text-anchor="end">T</text><text
-                            x="214" y="124">P</text>
-                        <circle cx="120" cy="170" r="9" fill="#01bc9c" />
-                    </svg>
-                    <p style="margin-top:8px"><small>T = Theoretisch, P = Praktisch</small></p>
+                    <h2>Suggesties voor ontwikkeling</h2>
+                    <ul class="bul">
+                        {% for suggestie in pdf_ontwikkeling %}
+                            <li>{{ suggestie }}</li>
+                        {% else %}
+                            <li>Nog geen suggesties beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
                 </section>
             </div>
         </main>

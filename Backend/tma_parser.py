@@ -115,6 +115,13 @@ def _scores(tekst, namen):
         if not score_match:
             continue
         beschrijving = blok[:score_match.start()] + " " + blok[score_match.end():]
+        naam_pat = re.escape(_norm(naam))
+        beschrijving = re.sub(
+            rf"(?<!\w){naam_pat}(?!\w)",
+            " ",
+            beschrijving,
+            flags=re.IGNORECASE,
+        )
         beschrijving = re.sub(r"\b(?:tma|©)\b|\d+", " ", beschrijving, flags=re.IGNORECASE)
         beschrijving = re.sub(r"[^\w&'’-]+", " ", beschrijving, flags=re.UNICODE)
         beschrijving = re.sub(r"\s+", " ", beschrijving).strip()
