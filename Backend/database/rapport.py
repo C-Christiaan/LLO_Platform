@@ -1,6 +1,24 @@
 from database.koppeling.verbinding import maak_verbinding
 
 
+def maak_rapport_aan(gebruiker_id: int, naam: str) -> int:
+    verbinding = maak_verbinding()
+    try:
+        cursor = verbinding.cursor()
+        cursor.execute(
+            """
+            INSERT INTO TMARapport (User_id, RapportDatum, NaamOpRapport, CreatedAt)
+            VALUES (%s, CURDATE(), %s, CURDATE())
+            """,
+            (gebruiker_id, naam),
+        )
+        verbinding.commit()
+        return cursor.lastrowid
+    finally:
+        cursor.close()
+        verbinding.close()
+
+
 def werk_rapportnaam_bij(rapport_id: int, naam: str):
     verbinding = maak_verbinding()
     try:

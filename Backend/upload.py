@@ -1,11 +1,11 @@
 from typing import Optional
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import RedirectResponse
 from pdf_reader import lees_pdf
 from tma_parser import parse_competentiepaspoort, parse_kandidaatrapport
 from database.pdf_upload import sla_pdf_upload_op
 from database.extractie_pdf import sla_pdf_extractie_op
-from database.rapport import werk_rapportnaam_bij
+from database.rapport import maak_rapport_aan
 
 router = APIRouter()
 
@@ -14,6 +14,7 @@ router = APIRouter()
 async def create_upload_file(
     file: UploadFile = File(...),
     competentie_file: Optional[UploadFile] = File(None),
+    gebruiker_id: int = Form(...),
 ):
     """Read the candidate report and, when provided, its competency report."""
     uploads = [("kandidaatrapport", file), ("competentiepaspoort", competentie_file)]
@@ -32,14 +33,11 @@ async def create_upload_file(
 
     kandidaat_paginas = gelezen["kandidaatrapport"]
     kandidaat = parse_kandidaatrapport(kandidaat_paginas)
-    rapport_id = 1
     if not kandidaat["naam"]:
         raise HTTPException(
             status_code=400,
             detail="De kandidaatnaam kon niet uit de PDF worden gehaald.",
         )
-    werk_rapportnaam_bij(rapport_id, kandidaat["naam"])
-
     competenties = None
     bestandsnamen = {"kandidaatrapport": file.filename}
 
@@ -47,6 +45,7 @@ async def create_upload_file(
         competenties = parse_competentiepaspoort(gelezen["competentiepaspoort"])
         bestandsnamen["competentiepaspoort"] = competentie_file.filename
 
+    rapport_id = maak_rapport_aan(gebruiker_id, kandidaat["naam"])
     upload_ids = {}
 
     for sleutel, upload in uploads:
@@ -54,7 +53,7 @@ async def create_upload_file(
             continue
 
         upload_ids[sleutel] = sla_pdf_upload_op(
-            gebruiker_id=1,
+            gebruiker_id=gebruiker_id,
             rapport_id=rapport_id,
             bron=sleutel,
             bestandsnaam=upload.filename,
@@ -87,4 +86,4 @@ async def create_upload_file(
         for dimensie, onderdeel in kandidaat["dimensies"].items()
     }
 
-    return RedirectResponse(url="/paspoort.html", status_code=303)
+    return RedirectResponse(url=f"/medewerker/{gebruiker_id}/paspoort.html", status_code=303)
