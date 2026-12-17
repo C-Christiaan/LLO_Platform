@@ -1,9 +1,11 @@
 from typing import Optional
 from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import RedirectResponse
 from pdf_reader import lees_pdf
 from tma_parser import parse_competentiepaspoort, parse_kandidaatrapport
 from database.pdf_upload import sla_pdf_upload_op
 from database.extractie_pdf import sla_pdf_extractie_op
+from database.rapport import werk_rapportnaam_bij
 
 router = APIRouter()
 
@@ -30,6 +32,14 @@ async def create_upload_file(
 
     kandidaat_paginas = gelezen["kandidaatrapport"]
     kandidaat = parse_kandidaatrapport(kandidaat_paginas)
+    rapport_id = 1
+    if not kandidaat["naam"]:
+        raise HTTPException(
+            status_code=400,
+            detail="De kandidaatnaam kon niet uit de PDF worden gehaald.",
+        )
+    werk_rapportnaam_bij(rapport_id, kandidaat["naam"])
+
     competenties = None
     bestandsnamen = {"kandidaatrapport": file.filename}
 
@@ -45,7 +55,7 @@ async def create_upload_file(
 
         upload_ids[sleutel] = sla_pdf_upload_op(
             gebruiker_id=1,
-            rapport_id=1,
+            rapport_id=rapport_id,
             bron=sleutel,
             bestandsnaam=upload.filename,
             opslagpad="NIET_OPGESLAGEN",
@@ -77,13 +87,4 @@ async def create_upload_file(
         for dimensie, onderdeel in kandidaat["dimensies"].items()
     }
 
-    return {
-        "filename": file.filename,
-        "bestanden": bestandsnamen,
-        "rapport": {
-            "kandidaat": kandidaat,
-            "talenten_en_competenties": competenties,
-        },
-        "secties": secties,
-        "scores_per_dimensie": scores_per_dimensie,
-    }
+    return RedirectResponse(url="/paspoort.html", status_code=303)

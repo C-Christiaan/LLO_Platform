@@ -160,6 +160,36 @@ def _dimensie_data(pagina, naam):
     }
 
 
+def _vind_kandidaatnaam(paginas):
+    uitsluitingen = {
+        "tma talentenanalyse",
+        "kandidaat rapportage",
+        "kandidaat-rapportage",
+        "leven lang ontwikkelen",
+    }
+    datum_pat = re.compile(r"\d{1,2}[-/]\d{1,2}[-/]\d{4}")
+    naam_pat = re.compile(r"[^\W\d_]+(?:[ .’'-]+[^\W\d_]+)*", re.UNICODE)
+
+    for pagina in paginas[:3]:
+        regels = [regel.strip() for regel in pagina.splitlines() if regel.strip()]
+        for index, regel in enumerate(regels):
+            if not re.search(r"kandidaat[\s-]*rapportage", regel, re.IGNORECASE):
+                continue
+
+            for kandidaatregel in regels[index + 1:index + 8]:
+                schoon = _norm(kandidaatregel)
+                if not schoon or datum_pat.fullmatch(schoon):
+                    continue
+                if schoon.casefold() in uitsluitingen:
+                    continue
+                if len(schoon.split()) < 2 or len(schoon) > 80:
+                    continue
+                if naam_pat.fullmatch(schoon):
+                    return schoon
+
+    return None
+
+
 def parse_kandidaatrapport(paginas):
     """Parse narrative sections and the 22 scores from the candidate report."""
     namen = {
@@ -201,6 +231,7 @@ def parse_kandidaatrapport(paginas):
     leerstijl_tekst = re.sub(r"De voorkeur in leer- en ontwikkelstijl van [^:]+:", "", leerstijl_tekst, count=1, flags=re.IGNORECASE)
 
     return {
+        "naam": _vind_kandidaatnaam(paginas),
         "consistentiescore": int(consistency.group(1)) if consistency else None,
         "persoonlijkheid": {
             "samenvatting": summary,
