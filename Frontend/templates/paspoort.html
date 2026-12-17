@@ -37,10 +37,10 @@
                     <p>Dit paspoort laat zien wat je drijft en waar je talent ligt, op basis van de TMA Talentenanalyse.
                     </p>
                     <div class="tags">
-                        {% for talent in talenten %}
+                        {% for talent in comp.talent_competenties %}
                             <span class="tag tag--{{ talent.niveau }}"
-                                title="{{ talent.naam }}: {{ talent.cijfer }} van 9">
-                                {{ talent.profiel or talent.naam }}
+                                title="{{ talent.naam }}">
+                                {{ talent.naam }}
                             </span>
                         {% else %}
                             <span class="meta">Geen opvallende talenten gevonden.</span>

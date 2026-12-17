@@ -12,8 +12,8 @@
 <body>
     <header class="topbar">
         <div class="topbar__inner">
-            <a class="logo" href="index.html">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie"><a href="index.html" aria-current="page">Inloggen</a></nav>
+            <a class="logo" href="/">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie"><a href="/" aria-current="page">Inloggen</a></nav>
         </div>
     </header>
 
@@ -21,32 +21,24 @@
         <section class="panel login-card" aria-labelledby="login-title">
             <div class="crumbs">Skills-paspoort</div>
             <h1 id="login-title">Inloggen</h1>
-            <p class="lead">Vul je naam in om verder te gaan.</p>
+            <p class="lead">Log in met je e-mailadres en wachtwoord.</p>
 
-            <form class="form" id="login-form">
+            <form class="form" method="post" action="/login">
                 <div class="field">
-                    <label for="username">Naam</label>
-                    <input id="username" name="username" autocomplete="username" required autofocus>
+                    <label for="email">E-mailadres</label>
+                    <input id="email" name="email" type="email" autocomplete="username"
+                           value="{{ email or '' }}" required autofocus>
                 </div>
-                <p id="login-error" role="alert" hidden>Onbekende naam. Gebruik Mats of admin.</p>
+                <div class="field">
+                    <label for="wachtwoord">Wachtwoord</label>
+                    <input id="wachtwoord" name="wachtwoord" type="password"
+                           autocomplete="current-password" required>
+                </div>
+                {% if fout %}<p id="login-error" role="alert">{{ fout }}</p>{% endif %}
                 <div class="actions"><button class="btn" type="submit">Inloggen</button></div>
             </form>
         </section>
     </main>
-
-    <script>
-        document.getElementById("login-form").addEventListener("submit", function (event) {
-            event.preventDefault();
-            const name = document.getElementById("username").value.trim().toLowerCase();
-            if (name === "mats") {
-                window.location.href = "paspoort.html";
-            } else if (name === "admin") {
-                window.location.href = "admin.html";
-            } else {
-                document.getElementById("login-error").hidden = false;
-            }
-        });
-    </script>
 </body>
 
 </html>
