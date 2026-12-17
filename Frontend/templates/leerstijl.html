@@ -7,24 +7,14 @@
     <meta name="theme-color" content="#01bc9c">
     <title>Leer- en ontwikkelstijl – Skills-paspoort – Leven Lang Ontwikkelen</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
             <ul>
-                <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="persoonlijkheid.html">Persoonlijkheid</a></li>
                 <li><a href="talenten-dna.html">Talenten-DNA</a></li>
@@ -39,7 +29,6 @@
         </aside>
         <main>
             <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Leer- en ontwikkelstijl</span></div>
-            <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Leer- en ontwikkelstijl</span></div>
             <div class="page-head">
                 <div>
                     <h1>Leer- en ontwikkelstijl</h1>
@@ -47,12 +36,15 @@
                 </div>
             </div>
             <div class="grid2 grid2--detail">
-                <section class="panel"><!-- BACKEND: LeerEnOntwikkelstijl.Uitleg -->
-                    {% for leeromgeving in leer.alineas %}
-                        <p>{{leeromgeving}}</p>
-                    {% else %}
-                        <p>Er is nog geen beschrijving van je leer- en ontwikkelstijl beschikbaar.</p>
-                    {% endfor %}
+                <section class="panel">
+                    <h2>Leer- en ontwikkelstijl</h2>
+                    <ul class="bul">
+                        {% for onderdeel in pdf_leerstijl %}
+                            <li>{{ onderdeel }}</li>
+                        {% else %}
+                            <li>Nog geen informatie beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
                 </section>
                 <section class="panel">
                     <h2>Leerstijl</h2>
@@ -64,10 +56,10 @@
                                 Horizontaal: theoretisch naar praktisch, op basis van Pragmatisme (1 tot 9).
                                 Verticaal: creatief naar gestructureerd, op basis van Orde en structuur (1 tot 9).
                                 {% if leer.positie %}
-                                Pragmatisme: {{ leer.positie.pragmatisme }}. Orde en structuur: {{ leer.positie.orde_structuur }}.
-                                {{ leer.positie.omschrijving }}
+                                    Pragmatisme: {{ leer.positie.pragmatisme }}. Orde en structuur: {{ leer.positie.orde_structuur }}.
+                                    {{ leer.positie.omschrijving }}
                                 {% else %}
-                                De analysescores voor de positie zijn nog niet beschikbaar of ongeldig.
+                                    De analysescores voor de positie zijn nog niet beschikbaar of ongeldig.
                                 {% endif %}
                             </desc>
                             <rect class="learning-style__background" width="292" height="277" rx="12" />
@@ -79,31 +71,41 @@
                             </g>
                             <g class="learning-style__grid" aria-hidden="true">
                                 {% for rij in range(9) %}
-                                {% for kolom in range(9) %}
-                                <circle cx="{{ 63 + kolom * 20 }}" cy="{{ 63 + rij * 20 }}" r="5" />
-                                {% endfor %}
+                                    {% for kolom in range(9) %}
+                                        <circle cx="{{ 63 + kolom * 20 }}" cy="{{ 63 + rij * 20 }}" r="5" />
+                                    {% endfor %}
                                 {% endfor %}
                             </g>
                             {% if leer.positie %}
-                            <circle class="learning-style__position" cx="{{ leer.positie.cx }}"
-                                cy="{{ leer.positie.cy }}" r="5" />
+                                <circle class="learning-style__position" cx="{{ leer.positie.cx }}"
+                                    cy="{{ leer.positie.cy }}" r="5" />
                             {% endif %}
                         </svg>
                         <figcaption class="learning-style__caption">
                             {% if leer.positie %}
-                            <p><strong>{{ leer.positie.omschrijving }}</strong></p>
-                            <dl class="learning-style__scores">
-                                <div><dt>Pragmatisme</dt><dd>{{ leer.positie.pragmatisme }} / 9</dd></div>
-                                <div><dt>Orde &amp; structuur</dt><dd>{{ leer.positie.orde_structuur }} / 9</dd></div>
-                            </dl>
-                            <p>De stip toont je positie op basis van de scores uit je analyse.</p>
+                                <p><strong>{{ leer.positie.omschrijving }}</strong></p>
+                                <dl class="learning-style__scores">
+                                    <div><dt>Pragmatisme</dt><dd>{{ leer.positie.pragmatisme }} / 9</dd></div>
+                                    <div><dt>Orde &amp; structuur</dt><dd>{{ leer.positie.orde_structuur }} / 9</dd></div>
+                                </dl>
+                                <p>De stip toont je positie op basis van de scores uit je analyse.</p>
                             {% else %}
-                            <p>Je positie wordt zichtbaar zodra je analyse geldige scores voor Pragmatisme en Orde &amp; structuur bevat.</p>
+                                <p>Je positie wordt zichtbaar zodra je analyse geldige scores voor Pragmatisme en Orde &amp; structuur bevat.</p>
                             {% endif %}
                         </figcaption>
                     </figure>
                 </section>
             </div>
+            <section class="panel">
+                <h2>Suggesties voor ontwikkeling</h2>
+                <ul class="bul">
+                    {% for suggestie in pdf_ontwikkeling %}
+                        <li>{{ suggestie }}</li>
+                    {% else %}
+                        <li>Nog geen suggesties beschikbaar.</li>
+                    {% endfor %}
+                </ul>
+            </section>
         </main>
     </div>
 </body>

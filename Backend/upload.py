@@ -1,9 +1,9 @@
 from typing import Optional
-
 from fastapi import APIRouter, File, HTTPException, UploadFile
-
 from pdf_reader import lees_pdf
 from tma_parser import parse_competentiepaspoort, parse_kandidaatrapport
+from database.pdf_upload import sla_pdf_upload_op
+from database.extractie_pdf import sla_pdf_extractie_op
 
 router = APIRouter()
 
@@ -22,6 +22,7 @@ async def create_upload_file(
             continue
         if not (upload.filename or "").lower().endswith(".pdf"):
             raise HTTPException(status_code=400, detail=f"{upload.filename} is geen PDF-bestand.")
+
         try:
             gelezen[sleutel] = lees_pdf(upload.file)
         except Exception as fout:
@@ -36,6 +37,34 @@ async def create_upload_file(
         competenties = parse_competentiepaspoort(gelezen["competentiepaspoort"])
         bestandsnamen["competentiepaspoort"] = competentie_file.filename
 
+    upload_ids = {}
+
+    for sleutel, upload in uploads:
+        if upload is None:
+            continue
+
+        upload_ids[sleutel] = sla_pdf_upload_op(
+            gebruiker_id=1,
+            rapport_id=1,
+            bron=sleutel,
+            bestandsnaam=upload.filename,
+            opslagpad="NIET_OPGESLAGEN",
+        )
+
+    run_ids = {}
+
+    run_ids["kandidaatrapport"] = sla_pdf_extractie_op(
+        upload_id=upload_ids["kandidaatrapport"],
+        schema_versie_id=1,
+        resultaat={"kandidaat": kandidaat},
+    )
+
+    if competenties is not None:
+        run_ids["competentiepaspoort"] = sla_pdf_extractie_op(
+            upload_id=upload_ids["competentiepaspoort"],
+            schema_versie_id=1,
+            resultaat={"talenten_en_competenties": competenties},
+        )
     scores_per_dimensie = {
         dimensie: {
             talent: gegevens["score"]
