@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#01bc9c">
     <title>Ideale werkomgeving – Skills-paspoort – Leven Lang Ontwikkelen</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
@@ -15,7 +16,7 @@
             <nav aria-label="Hoofdnavigatie">
                 <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
             </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
+            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
                     aria-hidden="true">MS</span></div>
         </div>
     </header>
@@ -23,6 +24,7 @@
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
             <ul>
+                <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="persoonlijkheid.html">Persoonlijkheid</a></li>
                 <li><a href="talenten-dna.html">Talenten-DNA</a></li>
@@ -37,6 +39,7 @@
         </aside>
         <main>
             <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Ideale werkomgeving</span></div>
+            <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Ideale werkomgeving</span></div>
             <div class="page-head">
                 <div>
                     <h1>Ideale werkomgeving</h1>
@@ -45,21 +48,16 @@
             </div>
             <section class="panel"><!-- BACKEND: IdealeWerkomgeving.IdealeWerkomgeving -->
                 <ul class="bul">
-                    <li>Een omgeving met een lage hiërarchische cultuur, bij voorkeur met korte lijnen, waarin meedenken
-                        en een eigen kijk op zaken worden gewaardeerd.</li>
-                    <li>Een vrije omgeving waarin men minder belang hecht aan structuur en netheid.</li>
-                    <li>Een omgeving waar de schijnwerpers niet continu op hem gericht zijn en hij als “stille motor”
-                        kan meewerken aan de successen van de organisatie.</li>
-                    <li>Een omgeving waarin mensen feitelijk en zakelijk met elkaar praten.</li>
-                    <li>Een omgeving met doorgroeimogelijkheden naar een andere functie of de mogelijkheid zich te
-                        ontwikkelen binnen een functie.</li>
-                    <li>Een omgeving met aanzienlijke vrijheid om werk naar eigen inzicht in te richten.</li>
-                    <li>Een motiverende, resultaatgerichte omgeving waarin doelen of targets worden gesteld en hij
-                        voldoende wordt uitgedaagd.</li>
-                    <li>Een actiegerichte cultuur waarin ondernemerschap en het nemen van initiatief wordt gestimuleerd.
-                    </li>
-                    <li>Een dynamische omgeving waarin regelmatig tijdsdruk wordt gelegd en strakke deadlines worden
-                        gesteld.</li>
+                    {% for omgeving in werkomgeving %}
+                        <li>{{ omgeving }}</li>
+                    {% else %}
+                        <p>er is nog geen ideale werkomgeving</p>
+                    {% endfor %}
+                    {% for omgeving in werkomgeving %}
+                        <li>{{ omgeving }}</li>
+                    {% else %}
+                        <p>er is nog geen ideale werkomgeving</p>
+                    {% endfor %}
                 </ul>
             </section>
         </main>

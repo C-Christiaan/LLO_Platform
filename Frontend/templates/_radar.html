@@ -1,0 +1,23 @@
+{% macro radar(r, viewbox="150 100 560 560", labels=False, legenda=True) %}
+{% if r.sectoren %}
+<svg class="radar" viewBox="{{ viewbox }}" role="img" aria-label="TMA radar met {{ r.sectoren|length }} talenten">
+    {% for s in r.sectoren %}
+    <g>
+        <title>{{ s.naam }}: {{ s.cijfer }} van 9</title>
+        {% for d in s.paden %}<path d="{{ d }}" fill="{{ s.kleur }}" />{% endfor %}
+        {% if labels %}<text x="{{ s.label_x }}" y="{{ s.label_y }}" text-anchor="{{ s.anchor }}">{{ s.naam }}</text>{% endif %}
+    </g>
+    {% endfor %}
+</svg>
+{% if legenda %}
+<ul class="legend">
+    <li><i style="--c:#ee7552"></i>Emotionele balans</li>
+    <li><i style="--c:#f8b500"></i>Motieven</li>
+    <li><i style="--c:#aecd45"></i>Sociale talenten</li>
+    <li><i style="--c:#d0408c"></i>Beïnvloedende talenten</li>
+    <li><i style="--c:#4fb47c"></i>Leidinggevende talenten</li>
+    <li><i style="--c:#0083c8"></i>Organisatorische talenten</li>
+</ul>
+{% endif %}
+{% endif %}
+{% endmacro %}

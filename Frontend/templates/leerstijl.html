@@ -10,15 +10,7 @@
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->Mats van Splunter</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
@@ -43,34 +35,77 @@
                     <p class="lead">Zo leer en ontwikkel je jezelf het beste.</p>
                 </div>
             </div>
-            <div class="grid2" style="grid-template-columns:2fr 1fr;align-items:start">
-                <section class="panel"><!-- BACKEND: LeerEnOntwikkelstijl.Uitleg -->
-                    <p>Hij is van huis uit een bescheiden “stille motor” en vindt het lastiger om met leerstof te
-                        experimenteren in het gezelschap van anderen. Zoek daarom naar leersituaties en oefenpartners
-                        waarbij hij zich prettig voelt.</p>
-                    <p>Hij is iemand van de grote lijnen en is flexibel van aard. Hij bepaalt het liefst zelf wat en hoe
-                        hij leert en in welk tempo. Maak afspraken op hoofdlijnen en vermijd detailplanningen.</p>
-                    <p>Onder druk en spanning blijft hij gemakkelijk leerprestaties leveren. Hij komt tot betere
-                        leerprestaties als hij scherpe deadlines stelt.</p>
-                    <p>Hij is ambitieus en wil graag presteren. Zorg dat leeractiviteiten voldoende uitdaging bieden.
-                        Voor betere leerresultaten is het handig dat hij regelmatig praat met mensen die al op een hoger
-                        niveau werken.</p>
+            <div class="grid2 grid2--detail">
+                <section class="panel">
+                    <h2>Leer- en ontwikkelstijl</h2>
+                    <ul class="bul">
+                        {% for onderdeel in pdf_leerstijl %}
+                            <li>{{ onderdeel }}</li>
+                        {% else %}
+                            <li>Nog geen informatie beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
                 </section>
                 <section class="panel">
-                    <h2>Leerstijl</h2><!-- BACKEND: LeerEnOntwikkelstijl.Grafiek (JSON) -->
-                    <svg class="quad" viewBox="0 0 240 240" role="img"
-                        aria-label="Leerstijl: in balans tussen theoretisch en praktisch, richting creatief">
-                        <rect x="30" y="30" width="180" height="180" />
-                        <line x1="30" y1="120" x2="210" y2="120" />
-                        <line x1="120" y1="30" x2="120" y2="210" />
-                        <text x="120" y="20" text-anchor="middle">Gestructureerd</text><text x="120" y="228"
-                            text-anchor="middle">Creatief</text><text x="26" y="124" text-anchor="end">T</text><text
-                            x="214" y="124">P</text>
-                        <circle cx="120" cy="170" r="9" fill="#01bc9c" />
-                    </svg>
-                    <p style="margin-top:8px"><small>T = Theoretisch, P = Praktisch</small></p>
+                    <h2>Leerstijl</h2>
+                    <figure class="learning-style">
+                        <svg class="learning-style__chart" viewBox="0 0 292 277" role="img"
+                            aria-labelledby="learning-style-title learning-style-description">
+                            <title id="learning-style-title">Je leer- en ontwikkelstijl</title>
+                            <desc id="learning-style-description">
+                                Horizontaal: theoretisch naar praktisch, op basis van Pragmatisme (1 tot 9).
+                                Verticaal: creatief naar gestructureerd, op basis van Orde en structuur (1 tot 9).
+                                {% if leer.positie %}
+                                    Pragmatisme: {{ leer.positie.pragmatisme }}. Orde en structuur: {{ leer.positie.orde_structuur }}.
+                                    {{ leer.positie.omschrijving }}
+                                {% else %}
+                                    De analysescores voor de positie zijn nog niet beschikbaar of ongeldig.
+                                {% endif %}
+                            </desc>
+                            <rect class="learning-style__background" width="292" height="277" rx="12" />
+                            <g class="learning-style__labels" aria-hidden="true">
+                                <text x="143" y="36">Gestructureerd</text>
+                                <text x="143" y="253">Creatief</text>
+                                <text transform="translate(33 143) rotate(-90)">Theoretisch</text>
+                                <text transform="translate(255 143) rotate(90)">Praktisch</text>
+                            </g>
+                            <g class="learning-style__grid" aria-hidden="true">
+                                {% for rij in range(9) %}
+                                    {% for kolom in range(9) %}
+                                        <circle cx="{{ 63 + kolom * 20 }}" cy="{{ 63 + rij * 20 }}" r="5" />
+                                    {% endfor %}
+                                {% endfor %}
+                            </g>
+                            {% if leer.positie %}
+                                <circle class="learning-style__position" cx="{{ leer.positie.cx }}"
+                                    cy="{{ leer.positie.cy }}" r="5" />
+                            {% endif %}
+                        </svg>
+                        <figcaption class="learning-style__caption">
+                            {% if leer.positie %}
+                                <p><strong>{{ leer.positie.omschrijving }}</strong></p>
+                                <dl class="learning-style__scores">
+                                    <div><dt>Pragmatisme</dt><dd>{{ leer.positie.pragmatisme }} / 9</dd></div>
+                                    <div><dt>Orde &amp; structuur</dt><dd>{{ leer.positie.orde_structuur }} / 9</dd></div>
+                                </dl>
+                                <p>De stip toont je positie op basis van de scores uit je analyse.</p>
+                            {% else %}
+                                <p>Je positie wordt zichtbaar zodra je analyse geldige scores voor Pragmatisme en Orde &amp; structuur bevat.</p>
+                            {% endif %}
+                        </figcaption>
+                    </figure>
                 </section>
             </div>
+            <section class="panel">
+                <h2>Suggesties voor ontwikkeling</h2>
+                <ul class="bul">
+                    {% for suggestie in pdf_ontwikkeling %}
+                        <li>{{ suggestie }}</li>
+                    {% else %}
+                        <li>Nog geen suggesties beschikbaar.</li>
+                    {% endfor %}
+                </ul>
+            </section>
         </main>
     </div>
 </body>
