@@ -1,5 +1,20 @@
 from database.koppeling.verbinding import maak_verbinding
 
+
+def werk_rapportnaam_bij(rapport_id: int, naam: str):
+    verbinding = maak_verbinding()
+    try:
+        cursor = verbinding.cursor()
+        cursor.execute(
+            "UPDATE TMARapport SET NaamOpRapport = %s WHERE Rapport_id = %s",
+            (naam, rapport_id),
+        )
+        verbinding.commit()
+    finally:
+        cursor.close()
+        verbinding.close()
+
+
 def get_rapport_overzicht(gebruiker_id: int):
     verbinding = maak_verbinding()
     try:

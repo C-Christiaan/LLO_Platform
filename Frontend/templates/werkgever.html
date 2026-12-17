@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#01bc9c">
+    <title>Medewerkers – Leven Lang Ontwikkelen</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="logo" href="/">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie">
+                <li><a href="/paspoort.html">Mijn paspoort</a></li>
+                <a href="/werkgever.html" aria-current="page">Medewerkers</a>
+                <a href="/paspoort.html">Mijn paspoort</a>
+                <a href="/uitloggen">Uitloggen</a>
+            </nav>
+            <div class="user">
+                <span>{{ gebruiker.naam }}</span>
+                <span class="avatar" aria-hidden="true">{{ gebruiker.naam[:1]|upper }}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="side">
+            <h2>Werkgever</h2>
+            <ul>
+                <li><a href="/werkgever.html" aria-current="page">Overzicht</a></li>
+                <li><a href="#medewerkers">Medewerkers <span class="count">{{ medewerkers|length }}</span></a></li>
+                {% if gebruiker.bedrijf %}<li><a href="#nieuw">Medewerker aanmaken</a></li>{% endif %}
+            </ul>
+        </aside>
+
+        <main>
+            <div class="crumbs">Werkgever</div>
+            <div class="page-head">
+                <div>
+                    <h1>{{ gebruiker.bedrijf or "Medewerkers" }}</h1>
+                    <p class="lead">Bekijk je medewerkers en hun skills-paspoort.</p>
+                </div>
+            </div>
+
+            {% if not gebruiker.bedrijf %}
+            <p role="alert">Aan jouw account is nog geen bedrijf gekoppeld. Neem contact op met de beheerder.</p>
+            {% endif %}
+            {% if melding %}<p role="status">{{ melding }}</p>{% endif %}
+
+            <section class="summary" aria-label="Samenvatting">
+                <article class="stat"><strong>{{ medewerkers|length }}</strong><span>Medewerkers</span></article>
+                <article class="stat"><strong>{{ medewerkers|selectattr("rapportdatum")|list|length }}</strong><span>Met rapport</span></article>
+                <article class="stat"><strong>{{ medewerkers|rejectattr("rapportdatum")|list|length }}</strong><span>Zonder rapport</span></article>
+            </section>
+
+            <section class="panel" id="medewerkers">
+                <h2>Medewerkers</h2>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Naam</th>
+                                <th scope="col">E-mailadres</th>
+                                <th scope="col">Rapportdatum</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in medewerkers %}
+                            <tr>
+                                <td class="n">{{ m.naam }}</td>
+                                <td>{{ m.email }}</td>
+                                <td>{{ m.rapportdatum or "—" }}</td>
+                                <td>
+                                    {% if m.rapportdatum %}<span class="badge badge--ok">Rapport aanwezig</span>
+                                    {% else %}<span class="badge badge--wait">Geen rapport</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if m.rapportdatum %}<a class="link" href="/medewerker/{{ m.id }}/paspoort.html">Paspoort bekijken</a>
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5">Er zijn nog geen medewerkers.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {% if gebruiker.bedrijf %}
+            <section class="panel" id="nieuw">
+                <h2>Medewerker aanmaken</h2>
+                <p>De medewerker wordt aangemaakt bij {{ gebruiker.bedrijf }}.</p>
+                {% if fout %}<p role="alert">{{ fout }}</p>{% endif %}
+                <form class="form" method="post" action="/werkgever/gebruikers">
+                    <div class="row2">
+                        <div class="field">
+                            <label for="naam">Naam</label>
+                            <input id="naam" name="naam" value="{{ ingevuld.naam if ingevuld else '' }}" required>
+                        </div>
+                        <div class="field">
+                            <label for="email">E-mailadres</label>
+                            <input id="email" name="email" type="email" value="{{ ingevuld.email if ingevuld else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label for="wachtwoord">Wachtwoord</label>
+                            <input id="wachtwoord" name="wachtwoord" type="password" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div class="field">
+                            <label for="wachtwoord2">Herhaal wachtwoord</label>
+                            <input id="wachtwoord2" name="wachtwoord2" type="password" minlength="8" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <div class="actions"><button class="btn" type="submit">Medewerker aanmaken</button></div>
+                </form>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+</body>
+
+</html>

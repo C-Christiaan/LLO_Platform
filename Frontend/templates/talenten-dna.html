@@ -40,12 +40,16 @@
                 <h2>TMA radar</h2>
                 <div style="max-width:760px;margin:auto">
                     {% from "_radar.html" import radar as teken_radar %}
-                    {{ teken_radar(radar, viewbox="0 0 860 760", labels=True) }}
+                    {% if radar.sectoren %}
+                        {{ teken_radar(radar, viewbox="0 0 860 760", labels=True) }}
+                    {% else %}
+                        <p>Er zijn nog geen talentscores beschikbaar voor dit rapport.</p>
+                    {% endif %}
                 </div>
             </section>
             <section class="panel">
                 <h2>Betekenis van de scores</h2>
-                <div class="tbl-wrap" tabindex="0" role="region" aria-label="Betekenis van de scores, horizontaal scrollbare tabel">
+                <div class="tbl-wrap">
                     <table>
                         <thead>
                             <tr>
@@ -90,52 +94,46 @@
                     </table>
                 </div>
             </section>
-            {% for groep in talenten_dna %}
-            <section class="panel" style="--c: {{ groep.kleur }};">
-                <h2 class="dim">{{ groep.naam }}</h2>
-                {% for onderdeel in groep.onderdelen %}
-                <div class="drow">
-                    <div>
-                        <strong>{{ onderdeel.naam }}</strong>
-                        {% if onderdeel.talent %}
-                        <small>{{ onderdeel.talent }}</small>
+            {% if tma_dimensies %}
+                {% for dimensie in tma_dimensies %}
+                    <section class="panel">
+                        <h2 class="dim" style="--c:{{ dimensie.kleur }}">{{ dimensie.titel }}</h2>
+
+                        {% if dimensie.samenvatting %}
+                            <p>{{ dimensie.samenvatting | join(" ") }}</p>
                         {% endif %}
-                        {% if onderdeel.uitkomst and onderdeel.uitkomst != onderdeel.talent %}
-                        <small>{{ onderdeel.uitkomst }}</small>
-                        {% endif %}
-                    </div>
-                    <div class="what">
-                        {% if 1 <= onderdeel.cijfer <= 9 %}
-                        <span class="score-num">{{ onderdeel.cijfer }}</span>
-                        <span class="score" role="img" aria-label="Score {{ onderdeel.cijfer }} van 9">
-                            {% for stap in range(1, 10) %}
-                            <i{% if stap <= onderdeel.cijfer %} class="on"{% endif %}></i>
-                            {% endfor %}
-                        </span>
-                        {% else %}
-                        <span>Geen geldige score</span>
-                        {% endif %}
-                    </div>
-                    <div>
-                        {% if onderdeel.samenvatting %}
-                        <p>{{ onderdeel.samenvatting }}</p>
-                        {% endif %}
-                        {% if onderdeel.toelichting %}
-                        <details>
-                            <summary>Toelichting</summary>
-                            <p>{{ onderdeel.toelichting }}</p>
-                        </details>
-                        {% endif %}
-                    </div>
-                </div>
+
+                        {% for talent in dimensie.talenten %}
+                            <div class="drow">
+                                <div>
+                                    <strong>{{ talent.naam }}</strong>
+                                    {% if talent.profiel %}
+                                        <small>{{ talent.profiel }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="what">
+                                    {% if talent.score is not none %}
+                                        <span class="score-num">{{ talent.score }}</span>
+                                        <span class="score" style="--c:{{ dimensie.kleur }}" role="img"
+                                              aria-label="Score {{ talent.score }} van 9">
+                                            {% for punt in range(1, 10) %}
+                                                <i class="{% if punt <= talent.score %}on{% endif %}"></i>
+                                            {% endfor %}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if talent.beschrijving %}
+                                    <p>{{ talent.beschrijving }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </section>
                 {% endfor %}
-            </section>
             {% else %}
-            <section class="panel">
-                <h2>Talenten-DNA</h2>
-                <p>Er zijn nog geen talentgegevens beschikbaar voor dit rapport.</p>
-            </section>
-            {% endfor %}
+                <section class="panel">
+                    <p>Er zijn nog geen talentgegevens beschikbaar voor dit rapport.</p>
+                </section>
+            {% endif %}
         </main>
     </div>
 </body>

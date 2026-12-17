@@ -7,24 +7,15 @@
     <meta name="theme-color" content="#01bc9c">
     <title>Kwaliteiten – Skills-paspoort – Leven Lang Ontwikkelen</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-           <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
+
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
             <ul>
-                <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="persoonlijkheid.html">Persoonlijkheid</a></li>
                 <li><a href="talenten-dna.html">Talenten-DNA</a></li>
@@ -39,27 +30,34 @@
         </aside>
         <main>
             <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Kwaliteiten</span></div>
-            <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Kwaliteiten</span></div>
             <div class="page-head">
                 <div>
                     <h1>Kwaliteiten</h1>
                     <p class="lead">Waar je sterk in bent.</p>
                 </div>
             </div>
-            <section class="panel"><!-- BACKEND: Kwaliteiten.Kwaliteiten -->
-                <ul class="bul">
-                    {% for kwaliteit in kwaliteiten %}
-                        <li>{{kwaliteit}}</li>
-                    {% else %}
-                        <p>er zijn nog geen kwaliteiten</p>
-                    {% endfor %}
-                    {% for kwaliteit in kwaliteiten %}
-                        <li>{{kwaliteit}}</li>
-                    {% else %}
-                        <p>er zijn nog geen kwaliteiten</p>
-                    {% endfor %}
-                </ul>
-            </section>
+            <div class="grid2">
+                <section class="panel">
+                    <h2>Kwaliteiten</h2>
+                    <ul class="bul">
+                        {% for kwaliteit in kwaliteiten %}
+                            <li>{{ kwaliteit }}</li>
+                        {% else %}
+                            <li>Nog geen kwaliteiten beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section class="panel">
+                    <h2>Mogelijke valkuilen</h2>
+                    <ul class="bul">
+                        {% for valkuil in valkuilen %}
+                            <li>{{ valkuil }}</li>
+                        {% else %}
+                            <li>Nog geen valkuilen beschikbaar.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
         </main>
     </div>
 </body>
