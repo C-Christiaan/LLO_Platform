@@ -175,6 +175,14 @@ def get_alles_ophalen(gebruiker_id: int):
             for naam, punten in [("Veel talent", 4), ("Talent", 3),
                                  ("Matig talent", 2), ("Weinig talent", 1)]
         ]
+        
+        talent_competenties = sorted(
+            [
+                c for c in lijst
+                if c["niveau"] in ("Veel talent", "Talent")
+            ],
+            key=lambda c: 0 if c["niveau"] == "Veel talent" else 1
+        )
 
         return {
             "rapport": rapport,
@@ -187,7 +195,7 @@ def get_alles_ophalen(gebruiker_id: int):
             "leer": leer,
             "ervaringen": ervaringen,
             "opleidingen": opleidingen,
-            "comp": {"lijst": lijst, "niveaus": niveaus, "totaal": len(lijst)},
+            "comp": {"lijst": lijst, "niveaus": niveaus, "totaal": len(lijst), "talent_competenties": talent_competenties,},
         }
     finally:
         verbinding.close()
