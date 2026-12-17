@@ -42,6 +42,11 @@
             </div>
 
             {% if melding %}<p role="status">{{ melding }}</p>{% endif %}
+            {% if fout %}
+            <p role="alert" style="margin: 1rem 0; padding: 1rem; border: 1px solid #e57373; border-radius: 8px; color: #ffb4ab;">
+                {{ fout }} <a href="#nieuw">Terug naar het formulier</a>
+            </p>
+            {% endif %}
 
             <section class="summary" aria-label="Samenvatting">
                 <article class="stat"><strong>{{ gebruikers|length }}</strong><span>Gebruikers</span></article>
@@ -117,7 +122,6 @@
 
             <section class="panel" id="nieuw">
                 <h2>Gebruiker aanmaken</h2>
-                {% if fout %}<p role="alert">{{ fout }}</p>{% endif %}
                 <form class="form" method="post" action="/admin/gebruikers">
                     <div class="row2">
                         <div class="field">
