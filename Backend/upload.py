@@ -2,8 +2,6 @@ from typing import Optional
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pdf_reader import lees_pdf
 from tma_parser import parse_competentiepaspoort, parse_kandidaatrapport
-from pathlib import Path
-from uuid import uuid4
 from database.pdf_upload import sla_pdf_upload_op
 from database.extractie_pdf import sla_pdf_extractie_op
 
@@ -18,23 +16,12 @@ async def create_upload_file(
     """Read the candidate report and, when provided, its competency report."""
     uploads = [("kandidaatrapport", file), ("competentiepaspoort", competentie_file)]
     gelezen = {}
-    opslagmap = Path(__file__).resolve().parent / "uploads"
-    opslagmap.mkdir(exist_ok=True)
-    opslagpaden = {}
 
     for sleutel, upload in uploads:
         if upload is None:
             continue
         if not (upload.filename or "").lower().endswith(".pdf"):
             raise HTTPException(status_code=400, detail=f"{upload.filename} is geen PDF-bestand.")
-        opslagnaam = f"{uuid4().hex}_{Path(upload.filename).name}"
-        opslagpad = opslagmap / opslagnaam
-
-        inhoud = await upload.read()
-        opslagpad.write_bytes(inhoud)
-        opslagpaden[sleutel] = str(opslagpad)
-
-        await upload.seek(0)
 
         try:
             gelezen[sleutel] = lees_pdf(upload.file)
@@ -61,7 +48,7 @@ async def create_upload_file(
             rapport_id=1,
             bron=sleutel,
             bestandsnaam=upload.filename,
-            opslagpad=opslagpaden[sleutel],
+            opslagpad="NIET_OPGESLAGEN",
         )
 
     run_ids = {}
