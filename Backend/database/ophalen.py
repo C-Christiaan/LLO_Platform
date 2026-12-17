@@ -1,5 +1,5 @@
-import json
 from database.koppeling.verbinding import maak_verbinding
+from database.leerstijl import bouw_leerstijl_positie
 from database.radar import bouw_radar
 
 # Stanine 1, 2, 3, 7, 8, 9 = Hoog of Zeer hoog
@@ -49,12 +49,16 @@ def get_alles_ophalen(gebruiker_id: int):
             return None
         rapport_id = rapport["id"]
 
-        # --- Alle onderdelen (voor de radar en de opvallende talenten) ---
+        # --- Onderdelen van dit rapport: radar, opvallende talenten en DNA-panels ---
         cursor.execute(
             """
             SELECT dr.Drijfveren AS naam,
                    o.TalentCijfer AS cijfer,
-                   o.Onderdeel AS groep
+                   o.Onderdeel AS groep,
+                   o.Talent AS talent,
+                   o.Uitkomst AS uitkomst,
+                   o.Samenvatting AS samenvatting,
+                   o.Toelichting AS toelichting
             FROM Onderdeel o
             JOIN Drijfveren dr ON dr.Drijfveer_id = o.Drijfveer_id
             WHERE o.Rapport_id = %s
@@ -63,6 +67,15 @@ def get_alles_ophalen(gebruiker_id: int):
             (rapport_id,),
         )
         onderdelen = cursor.fetchall()
+        radar = bouw_radar(onderdelen)
+        talenten_dna = [
+            {
+                "naam": groep["naam"],
+                "kleur": groep["kleur"],
+                "onderdelen": [o for o in onderdelen if o["groep"] == groep["naam"]],
+            }
+            for groep in radar["legenda"]
+        ]
 
         talenten = [
             {"naam": o["naam"], "cijfer": o["cijfer"],
@@ -94,7 +107,7 @@ def get_alles_ophalen(gebruiker_id: int):
         # --- Leer- en ontwikkelstijl ---
         cursor.execute(
             """
-            SELECT Uitleg, Grafiek
+            SELECT Uitleg
             FROM LeerEnOntwikkelstijl
             WHERE User_id = %s
             ORDER BY Ontwikkelstijl_id DESC
@@ -102,14 +115,10 @@ def get_alles_ophalen(gebruiker_id: int):
             """,
             (gebruiker_id,),
         )
-        leer_rij = cursor.fetchone() or {"Uitleg": None, "Grafiek": None}
-        grafiek = leer_rij["Grafiek"]
-        if isinstance(grafiek, (str, bytes)):
-            grafiek = json.loads(grafiek)
-        grafiek = grafiek or {}
+        leer_rij = cursor.fetchone() or {"Uitleg": None}
         leer = {
             "alineas": naar_regels(leer_rij["Uitleg"]),
-            "grafiek": grafiek,  # aanname over de structuur: pas aan als je de JSON ziet
+            "positie": bouw_leerstijl_positie(onderdelen),
         }
 
         # --- Werkervaring ---
@@ -179,7 +188,8 @@ def get_alles_ophalen(gebruiker_id: int):
         return {
             "rapport": rapport,
             "talenten": talenten,
-            "radar": bouw_radar(onderdelen),
+            "radar": radar,
+            "talenten_dna": talenten_dna,
             "kwaliteiten": kwaliteiten,
             "werkomgeving": werkomgeving,
             "communicatie": communicatie,
