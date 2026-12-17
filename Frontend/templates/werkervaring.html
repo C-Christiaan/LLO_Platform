@@ -7,14 +7,24 @@
     <meta name="theme-color" content="#01bc9c">
     <title>Werkervaring – Skills-paspoort – Leven Lang Ontwikkelen</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    {% include "navbar.html" %}
+    <header class="topbar">
+        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
+            <nav aria-label="Hoofdnavigatie">
+                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
+            </nav>
+            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
+                    aria-hidden="true">MS</span></div>
+        </div>
+    </header>
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
             <ul>
+                <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="paspoort.html">Overzicht</a></li>
                 <li><a href="persoonlijkheid.html">Persoonlijkheid</a></li>
                 <li><a href="talenten-dna.html">Talenten-DNA</a></li>
@@ -29,6 +39,7 @@
         </aside>
         <main>
             <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Werkervaring</span></div>
+            <div class="crumbs"><a href="paspoort.html">Skills-paspoort</a> / <span>Werkervaring</span></div>
             <div class="page-head">
                 <div>
                     <h1>Werkervaring</h1>
@@ -38,6 +49,9 @@
             <section class="panel"><!-- BACKEND: WerkErvaring -->
                 <div class="timeline">
                     <article>
+                        <h3></h3>
+                        <div class="when"></div>
+                        <p></p>
                         <h3></h3>
                         <div class="when"></div>
                         <p></p>

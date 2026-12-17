@@ -35,7 +35,7 @@
                     <p class="lead">Zo leer en ontwikkel je jezelf het beste.</p>
                 </div>
             </div>
-            <div class="grid2">
+            <div class="grid2 grid2--detail">
                 <section class="panel">
                     <h2>Leer- en ontwikkelstijl</h2>
                     <ul class="bul">
@@ -47,16 +47,65 @@
                     </ul>
                 </section>
                 <section class="panel">
-                    <h2>Suggesties voor ontwikkeling</h2>
-                    <ul class="bul">
-                        {% for suggestie in pdf_ontwikkeling %}
-                            <li>{{ suggestie }}</li>
-                        {% else %}
-                            <li>Nog geen suggesties beschikbaar.</li>
-                        {% endfor %}
-                    </ul>
+                    <h2>Leerstijl</h2>
+                    <figure class="learning-style">
+                        <svg class="learning-style__chart" viewBox="0 0 292 277" role="img"
+                            aria-labelledby="learning-style-title learning-style-description">
+                            <title id="learning-style-title">Je leer- en ontwikkelstijl</title>
+                            <desc id="learning-style-description">
+                                Horizontaal: theoretisch naar praktisch, op basis van Pragmatisme (1 tot 9).
+                                Verticaal: creatief naar gestructureerd, op basis van Orde en structuur (1 tot 9).
+                                {% if leer.positie %}
+                                    Pragmatisme: {{ leer.positie.pragmatisme }}. Orde en structuur: {{ leer.positie.orde_structuur }}.
+                                    {{ leer.positie.omschrijving }}
+                                {% else %}
+                                    De analysescores voor de positie zijn nog niet beschikbaar of ongeldig.
+                                {% endif %}
+                            </desc>
+                            <rect class="learning-style__background" width="292" height="277" rx="12" />
+                            <g class="learning-style__labels" aria-hidden="true">
+                                <text x="143" y="36">Gestructureerd</text>
+                                <text x="143" y="253">Creatief</text>
+                                <text transform="translate(33 143) rotate(-90)">Theoretisch</text>
+                                <text transform="translate(255 143) rotate(90)">Praktisch</text>
+                            </g>
+                            <g class="learning-style__grid" aria-hidden="true">
+                                {% for rij in range(9) %}
+                                    {% for kolom in range(9) %}
+                                        <circle cx="{{ 63 + kolom * 20 }}" cy="{{ 63 + rij * 20 }}" r="5" />
+                                    {% endfor %}
+                                {% endfor %}
+                            </g>
+                            {% if leer.positie %}
+                                <circle class="learning-style__position" cx="{{ leer.positie.cx }}"
+                                    cy="{{ leer.positie.cy }}" r="5" />
+                            {% endif %}
+                        </svg>
+                        <figcaption class="learning-style__caption">
+                            {% if leer.positie %}
+                                <p><strong>{{ leer.positie.omschrijving }}</strong></p>
+                                <dl class="learning-style__scores">
+                                    <div><dt>Pragmatisme</dt><dd>{{ leer.positie.pragmatisme }} / 9</dd></div>
+                                    <div><dt>Orde &amp; structuur</dt><dd>{{ leer.positie.orde_structuur }} / 9</dd></div>
+                                </dl>
+                                <p>De stip toont je positie op basis van de scores uit je analyse.</p>
+                            {% else %}
+                                <p>Je positie wordt zichtbaar zodra je analyse geldige scores voor Pragmatisme en Orde &amp; structuur bevat.</p>
+                            {% endif %}
+                        </figcaption>
+                    </figure>
                 </section>
             </div>
+            <section class="panel">
+                <h2>Suggesties voor ontwikkeling</h2>
+                <ul class="bul">
+                    {% for suggestie in pdf_ontwikkeling %}
+                        <li>{{ suggestie }}</li>
+                    {% else %}
+                        <li>Nog geen suggesties beschikbaar.</li>
+                    {% endfor %}
+                </ul>
+            </section>
         </main>
     </div>
 </body>
