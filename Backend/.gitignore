@@ -1,2 +1,5 @@
 .env
-__pycache__
+connection.env
+__pycache__/
+*.py[cod]
+uploads/

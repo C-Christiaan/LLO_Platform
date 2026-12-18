@@ -1,2 +1,12 @@
-Backend/.env
-Backend/connection.env
+# Python cachebestanden
+__pycache__/
+*.py[cod]
+
+# Lokale instellingen en geheimen
+.env
+**/.env
+**/connection.env
+
+# PDF-bestanden die lokaal tijdens uploads worden bewaard
+Backend/uploads/
+afval/uploads/

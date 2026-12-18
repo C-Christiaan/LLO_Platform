@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -6,10 +5,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from upload import router
-from config import SECRET_KEY
+
 from authenticatie import controleer_login, hash_wachtwoord
-from database.ophalen import get_alles_ophalen
+from config import COOKIE_HTTPS_ONLY, SECRET_KEY
+from database.extractie_pdf import haal_extracties_op
 from database.gebruikers import (
     EmailBestaatAl,
     get_alle_gebruikers,
@@ -18,10 +17,13 @@ from database.gebruikers import (
     get_medewerkers,
     get_paspoorthouder,
     maak_gebruiker,
+    werk_gebruiker_bij,
 )
-from database.extractie_pdf import haal_extracties_op
+from database.ophalen import get_alles_ophalen
 from database.radar import bouw_radar
-
+from tma_parser import DIMENSIE_TITELS
+from tma_weergave import competenties_uit_pdf
+from upload import router
 BASIS = Path(__file__).resolve().parent.parent
 
 # Geen /docs en /openapi.json openbaar
@@ -33,7 +35,7 @@ app.add_middleware(
     session_cookie="llo_sessie",
     max_age=60 * 60 * 8,
     same_site="lax",
-    https_only=False,  # Zet op True zodra de site op HTTPS draait
+    https_only=COOKIE_HTTPS_ONLY,
 )
 
 app.mount(
@@ -59,77 +61,6 @@ PAGINAS = {
     "opleidingen",
     "paspoort",
 }
-
-ROLLEN = ("werknemer", "werkgever", "admin")
-
-TMA_DIMENSIES = {
-    "emotionele_balans": ("Emotionele balans", "#ee7552"),
-    "motieven": ("Motieven", "#f8b500"),
-    "sociale_talenten": ("Sociale talenten", "#aecd45"),
-    "beinvloedende_talenten": ("Beïnvloedende talenten", "#d0408c"),
-    "leidinggevende_talenten": ("Leidinggevende talenten", "#4fb47c"),
-    "organisatorische_talenten": ("Organisatorische talenten", "#0083c8"),
-}
-
-COMPETENTIENIVEAUS = (
-    ("Veel talent", 4),
-    ("Talent", 3),
-    ("Matig talent", 2),
-    ("Weinig talent", 1),
-)
-
-
-def competenties_uit_pdf(competentie_data):
-    niveau_namen = {
-        "veel_talent": "Veel talent",
-        "talent": "Talent",
-        "matig_talent": "Matig talent",
-        "weinig_talent": "Weinig talent",
-    }
-    lijst = []
-
-    for item in competentie_data.get("competenties", []):
-        niveau = niveau_namen.get(item.get("niveau"), item.get("niveau"))
-        ruwe_drijfveren = item.get("drijfveren") or {}
-        if isinstance(ruwe_drijfveren, dict):
-            drijfveren = [
-                {
-                    "naam": naam,
-                    "cijfer": gegevens.get("score"),
-                    "omgekeerd": gegevens.get("omgekeerd", False),
-                }
-                for naam, gegevens in ruwe_drijfveren.items()
-                if isinstance(gegevens, dict)
-            ]
-        else:
-            drijfveren = ruwe_drijfveren
-
-        lijst.append(
-            {
-                "naam": item.get("competentie", item.get("naam", "")),
-                "leerbaarheid": item.get("leerbaarheid"),
-                "niveau": niveau,
-                "drijfveren": drijfveren,
-            }
-        )
-
-    niveaus = [
-        {
-            "naam": naam,
-            "punten": punten,
-            "competenties": [item for item in lijst if item["niveau"] == naam],
-        }
-        for naam, punten in COMPETENTIENIVEAUS
-    ]
-    return {
-        "lijst": lijst,
-        "niveaus": niveaus,
-        "totaal": len(lijst),
-        "talent_competenties": [
-            item for item in lijst if item["niveau"] in ("Veel talent", "Talent")
-        ],
-    }
-
 
 # ---------- Beveiliging ----------
 
@@ -162,10 +93,12 @@ def startpagina_voor(rol: str):
     }.get(rol, "/paspoort.html")
 
 
-def valideer_nieuwe_gebruiker(naam, email, wachtwoord, wachtwoord2):
-    """Geeft een foutmelding terug, of None als alles klopt."""
-    if not naam:
-        return "Vul een naam in."
+def valideer_nieuwe_gebruiker(voornaam, achternaam, email, wachtwoord, wachtwoord2):
+    if not voornaam.strip():
+        return "Vul een voornaam in."
+
+    if not achternaam.strip():
+        return "Vul een achternaam in."
 
     if "@" not in email or "." not in email.split("@")[-1]:
         return "Vul een geldig e-mailadres in."
@@ -180,7 +113,6 @@ def valideer_nieuwe_gebruiker(naam, email, wachtwoord, wachtwoord2):
         return "De wachtwoorden zijn niet gelijk."
 
     return None
-
 
 # ---------- Inloggen en uitloggen ----------
 
@@ -241,9 +173,12 @@ def uitloggen(request: Request):
 
 def toon_admin(request: Request, status_code: int = 200, **extra):
     context = {
+        "gebruiker": get_gebruiker(request.session.get("gebruiker_id")),
+        "actief": "beheer",
         "gebruikers": get_alle_gebruikers(),
-        "rollen": ROLLEN,
         "melding": request.session.pop("melding", None),
+        "upload_fout": request.session.pop("upload_fout", None),
+        "upload_formulier": request.session.pop("upload_formulier", None),
     }
 
     context.update(extra)
@@ -262,71 +197,77 @@ def admin(request: Request):
     return toon_admin(request)
 
 
-@app.post("/admin/gebruikers", response_class=HTMLResponse)
-def admin_gebruiker_aanmaken(
-    request: Request,
-    naam: str = Form(...),
-    email: str = Form(...),
-    rol: str = Form(...),
-    bedrijf: str = Form(""),
-    wachtwoord: str = Form(...),
-    wachtwoord2: str = Form(...),
-):
-    ingelogde_gebruiker(request, "admin")
+@app.get("/admin/gebruikers/{gebruiker_id}/bewerken", response_class=HTMLResponse)
+def admin_gebruiker_bewerken_pagina(request: Request, gebruiker_id: int):
+    beheerder = ingelogde_gebruiker(request, "admin")
+    te_bewerken = get_gebruiker(gebruiker_id)
 
-    naam = naam.strip()
-    email = email.strip()
-    bedrijf = bedrijf.strip()
+    if not te_bewerken:
+        raise HTTPException(status_code=404, detail="Gebruiker niet gevonden.")
 
-    fout = valideer_nieuwe_gebruiker(
-        naam,
-        email,
-        wachtwoord,
-        wachtwoord2,
+    return templates.TemplateResponse(
+        request=request,
+        name="gebruiker_bewerken.html",
+        context={
+            "gebruiker": beheerder,
+            "actief": "beheer",
+            "te_bewerken": te_bewerken,
+            "fout": None,
+        },
     )
 
-    if not fout and rol not in ROLLEN:
-        fout = "Kies een geldige rol."
 
-    if not fout and rol == "werkgever" and not bedrijf:
-        fout = "Vul een bedrijfsnaam in voor een werkgever."
+@app.post("/admin/gebruikers/{gebruiker_id}/bewerken", response_class=HTMLResponse)
+def admin_gebruiker_bewerken(
+    request: Request,
+    gebruiker_id: int,
+    voornaam: str = Form(...),
+    achternaam: str = Form(...),
+    email: str = Form(...),
+):
+    beheerder = ingelogde_gebruiker(request, "admin")
+    te_bewerken = get_gebruiker(gebruiker_id)
 
-    if rol == "admin":
-        bedrijf = ""
+    if not te_bewerken:
+        raise HTTPException(status_code=404, detail="Gebruiker niet gevonden.")
+
+    voornaam = voornaam.strip()
+    achternaam = achternaam.strip()
+    email = email.strip().lower()
+
+    if not voornaam:
+        fout = "Vul een voornaam in."
+    elif not achternaam:
+        fout = "Vul een achternaam in."
+    elif "@" not in email or "." not in email.split("@")[-1]:
+        fout = "Vul een geldig e-mailadres in."
+    else:
+        fout = None
 
     if not fout:
         try:
-            maak_gebruiker(
-                naam,
-                email,
-                rol,
-                hash_wachtwoord(wachtwoord),
-                bedrijf,
-            )
+            werk_gebruiker_bij(gebruiker_id, voornaam, achternaam, email)
         except EmailBestaatAl:
-            fout = "Er bestaat al een gebruiker met dit e-mailadres."
+            fout = "Dit e-mailadres is al in gebruik bij een ander account."
 
     if fout:
-        return toon_admin(
-            request,
-            400,
-            fout=fout,
-            ingevuld={
-                "naam": naam,
-                "email": email,
-                "rol": rol,
-                "bedrijf": bedrijf,
+        te_bewerken.update(
+            {"voornaam": voornaam, "achternaam": achternaam, "email": email}
+        )
+        return templates.TemplateResponse(
+            request=request,
+            name="gebruiker_bewerken.html",
+            context={
+                "gebruiker": beheerder,
+                "actief": "beheer",
+                "te_bewerken": te_bewerken,
+                "fout": fout,
             },
+            status_code=400,
         )
 
-    request.session["melding"] = f"Gebruiker {naam} is aangemaakt."
-
-    return RedirectResponse(
-        "/admin.html",
-        status_code=303,
-    )
-
-
+    request.session["melding"] = f"Gegevens van {voornaam} {achternaam} zijn bijgewerkt."
+    return RedirectResponse("/admin.html#gebruikers", status_code=303)
 # ---------- Werkgever ----------
 
 def toon_werkgever(
@@ -337,6 +278,7 @@ def toon_werkgever(
 ):
     context = {
         "gebruiker": werkgever,
+        "actief": "werkgever",
         "medewerkers": get_medewerkers(werkgever["bedrijf"]),
         "melding": request.session.pop("melding", None),
     }
@@ -360,15 +302,17 @@ def werkgever_overzicht(request: Request):
 @app.post("/werkgever/gebruikers", response_class=HTMLResponse)
 def medewerker_aanmaken(
     request: Request,
-    naam: str = Form(...),
+    voornaam: str = Form(...),
+    achternaam: str = Form(...),
     email: str = Form(...),
     wachtwoord: str = Form(...),
     wachtwoord2: str = Form(...),
 ):
     werkgever = ingelogde_gebruiker(request, "werkgever")
-
-    naam = naam.strip()
+    voornaam = voornaam.strip()
+    achternaam = achternaam.strip()
     email = email.strip()
+    naam = f"{voornaam} {achternaam}".strip()
     bedrijf = (werkgever["bedrijf"] or "").strip()
 
     if not bedrijf:
@@ -378,7 +322,8 @@ def medewerker_aanmaken(
         )
     else:
         fout = valideer_nieuwe_gebruiker(
-            naam,
+            voornaam,
+            achternaam,
             email,
             wachtwoord,
             wachtwoord2,
@@ -387,7 +332,8 @@ def medewerker_aanmaken(
     if not fout:
         try:
             maak_gebruiker(
-                naam,
+                voornaam,
+                achternaam,
                 email,
                 "werknemer",
                 hash_wachtwoord(wachtwoord),
@@ -403,18 +349,14 @@ def medewerker_aanmaken(
             400,
             fout=fout,
             ingevuld={
-                "naam": naam,
+                "voornaam": voornaam,
+                "achternaam": achternaam,
                 "email": email,
             },
         )
 
     request.session["melding"] = f"Medewerker {naam} is aangemaakt."
-
-    return RedirectResponse(
-        "/werkgever.html",
-        status_code=303,
-    )
-
+    return RedirectResponse("/werkgever.html", status_code=303)
 
 # ---------- Skills-paspoort ----------
 
@@ -434,17 +376,21 @@ def toon_paspoortpagina(
     kijker = {
         "kijker_rol": kijker_rol,
         "bekijkt_ander": bekijkt_ander,
+        "gebruiker": get_gebruiker(request.session.get("gebruiker_id")),
+        "actief": pagina,
     }
 
     context = get_alles_ophalen(gebruiker_id)
 
     if not context:
+        kijker["melding"] = request.session.pop("melding", None)
         return templates.TemplateResponse(
             request=request,
             name="geen_rapport.html",
             context=kijker,
         )
 
+    context["melding"] = request.session.pop("melding", None)
     extracties = haal_extracties_op(context["rapport"]["id"])
     kandidaat_extractie = next(
         (rij for rij in extracties if rij["Bron"] == "kandidaatrapport"),
@@ -480,7 +426,7 @@ def toon_paspoortpagina(
         opvallende_talenten = []
 
         for sleutel, dimensie in kandidaat_data.get("dimensies", {}).items():
-            titel, kleur = TMA_DIMENSIES.get(sleutel, (sleutel, "#0083c8"))
+            titel = DIMENSIE_TITELS.get(sleutel, sleutel)
             talenten = []
 
             for naam, gegevens in (dimensie.get("talenten") or {}).items():
@@ -511,7 +457,7 @@ def toon_paspoortpagina(
                 dimensies.append(
                     {
                         "titel": titel,
-                        "kleur": kleur,
+                        "css_class": f"tma-{sleutel}",
                         "samenvatting": dimensie.get("samenvatting", []),
                         "talenten": talenten,
                     }
@@ -568,6 +514,7 @@ def toon_paspoortpagina(
         context["competentie_data"] = competentie_data
 
     context["actief"] = pagina
+    context["gebruiker"] = get_gebruiker(request.session.get("gebruiker_id"))
     context.update(kijker)
 
     return templates.TemplateResponse(

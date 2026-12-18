@@ -227,22 +227,74 @@ def parse_kandidaatrapport(paginas):
         for naam in DIMENSIE_TITELS
     }
 
-    kwaliteiten_tekst = _na_kop(paginas_per_onderdeel["kwaliteiten_en_valkuilen"], "Kwaliteiten en valkuilen overzicht")
-    kwaliteit_split = re.split(r"Mogelijke valkuilen van [^:]+:", kwaliteiten_tekst, maxsplit=1, flags=re.IGNORECASE)
-    kwaliteiten = _lijst_van_zinnen(re.sub(r"Kwaliteiten van [^:]+:", "", kwaliteit_split[0], flags=re.IGNORECASE))
+    kwaliteiten_tekst = _na_kop(
+        paginas_per_onderdeel["kwaliteiten_en_valkuilen"],
+        "Kwaliteiten en valkuilen overzicht",
+    )
+    kwaliteit_split = re.split(
+        r"Mogelijke valkuilen van [^:]+:",
+        kwaliteiten_tekst,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )
+    kwaliteiten = _lijst_van_zinnen(
+        re.sub(
+            r"Kwaliteiten van [^:]+:",
+            "",
+            kwaliteit_split[0],
+            flags=re.IGNORECASE,
+        )
+    )
     valkuilen = _lijst_van_zinnen(kwaliteit_split[1]) if len(kwaliteit_split) > 1 else []
 
     communicatie = paginas_per_onderdeel["communicatie"]
-    effectief = re.split(r"Effectief communicatiegedrag", communicatie, maxsplit=1, flags=re.IGNORECASE)
+    effectief = re.split(
+        r"Effectief communicatiegedrag",
+        communicatie,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )
     effectief_text = effectief[-1]
-    effectief_text = re.split(r"Te vermijden communicatiegedrag", effectief_text, maxsplit=1, flags=re.IGNORECASE)[0]
-    vermijden_text = re.split(r"Te vermijden communicatiegedrag", communicatie, maxsplit=1, flags=re.IGNORECASE)
-    effectief_text = re.sub(r"Suggesties voor effectieve communicatie met [^:]+:", "", effectief_text, flags=re.IGNORECASE)
-    vermijden_tekst = re.sub(r"Communicatiegedrag dat bij [^:]+:", "", vermijden_text[-1], flags=re.IGNORECASE)
+    effectief_text = re.split(
+        r"Te vermijden communicatiegedrag",
+        effectief_text,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    vermijden_text = re.split(
+        r"Te vermijden communicatiegedrag",
+        communicatie,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )
+    effectief_text = re.sub(
+        r"Suggesties voor effectieve communicatie met [^:]+:",
+        "",
+        effectief_text,
+        flags=re.IGNORECASE,
+    )
+    vermijden_tekst = re.sub(
+        r"Communicatiegedrag dat bij [^:]+:",
+        "",
+        vermijden_text[-1],
+        flags=re.IGNORECASE,
+    )
     werkomgeving_tekst = _na_kop(paginas_per_onderdeel["werkomgeving"], namen["werkomgeving"])
-    werkomgeving_tekst = re.sub(r"[^:]+ heeft een voorkeur voor:", "", werkomgeving_tekst, count=1, flags=re.IGNORECASE)
+    werkomgeving_tekst = re.sub(
+        r"[^:]+ heeft een voorkeur voor:",
+        "",
+        werkomgeving_tekst,
+        count=1,
+        flags=re.IGNORECASE,
+    )
     leerstijl_tekst = _na_kop(paginas_per_onderdeel["leerstijl"], namen["leerstijl"])
-    leerstijl_tekst = re.sub(r"De voorkeur in leer- en ontwikkelstijl van [^:]+:", "", leerstijl_tekst, count=1, flags=re.IGNORECASE)
+    leerstijl_tekst = re.sub(
+        r"De voorkeur in leer- en ontwikkelstijl van [^:]+:",
+        "",
+        leerstijl_tekst,
+        count=1,
+        flags=re.IGNORECASE,
+    )
 
     return {
         "naam": _vind_kandidaatnaam(paginas),
@@ -256,10 +308,16 @@ def parse_kandidaatrapport(paginas):
         "valkuilen": valkuilen,
         "communicatie": {
             "effectief": _lijst_van_zinnen(effectief_text),
-            "vermijden": _lijst_van_zinnen(vermijden_tekst) if len(vermijden_text) > 1 else [],
+            "vermijden": (
+                _lijst_van_zinnen(vermijden_tekst)
+                if len(vermijden_text) > 1
+                else []
+            ),
         },
         "werkomgeving": _lijst_van_zinnen(werkomgeving_tekst),
-        "ontwikkeling": _lijst_van_zinnen(_na_kop(paginas_per_onderdeel["ontwikkeling"], "Suggesties")),
+        "ontwikkeling": _lijst_van_zinnen(
+            _na_kop(paginas_per_onderdeel["ontwikkeling"], "Suggesties")
+        ),
         "leerstijl": _lijst_van_zinnen(leerstijl_tekst),
         "tekst_per_onderdeel": {
             "kwaliteiten_en_valkuilen": kwaliteiten_tekst,

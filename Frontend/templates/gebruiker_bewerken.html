@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#01bc9c">
+    <title>Gebruiker wijzigen – Skills-paspoort</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    {% include "navbar.html" %}
+
+    <main class="login-layout">
+        <section class="panel login-card" aria-labelledby="bewerken-titel">
+            <div class="crumbs"><a href="/admin.html#gebruikers">Beheer</a> / Gebruiker wijzigen</div>
+            <h1 id="bewerken-titel">Gegevens wijzigen</h1>
+            <p class="lead">Pas de naam of het e-mailadres aan van {{ te_bewerken.naam }}.</p>
+
+            {% if fout %}<p role="alert" class="form-error">{{ fout }}</p>{% endif %}
+
+            <form class="form" method="post" action="/admin/gebruikers/{{ te_bewerken.id }}/bewerken">
+                <div class="field">
+                    <label for="voornaam">Voornaam</label>
+                    <input id="voornaam" name="voornaam" autocomplete="given-name"
+                           value="{{ te_bewerken.voornaam or '' }}" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="achternaam">Achternaam</label>
+                    <input id="achternaam" name="achternaam" autocomplete="family-name"
+                           value="{{ te_bewerken.achternaam or '' }}" required>
+                </div>
+                <div class="field">
+                    <label for="email">E-mailadres</label>
+                    <input id="email" name="email" type="email" autocomplete="email"
+                           value="{{ te_bewerken.email or '' }}" required>
+                </div>
+                <div class="actions">
+                    <button class="btn" type="submit">Wijzigingen opslaan</button>
+                    <a class="btn btn--ghost" href="/admin.html#gebruikers">Annuleren</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>

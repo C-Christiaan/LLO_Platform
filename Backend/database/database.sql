@@ -1,3 +1,5 @@
+-- LET OP: dit script verwijdert de volledige lloPlatform-database en alle bestaande gegevens.
+-- Gebruik dit alleen om een lege lokale database opnieuw op te bouwen.
 DROP DATABASE IF EXISTS `lloPlatform`;
 CREATE DATABASE IF NOT EXISTS `lloPlatform`
 CHARACTER SET utf8mb4
@@ -34,6 +36,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE `User` (
     User_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Username VARCHAR(255) NOT NULL,
+    Voornaam VARCHAR(100) NOT NULL,
+    Achternaam VARCHAR(155) NOT NULL,
     Role ENUM('werknemer', 'werkgever', 'admin') NOT NULL,
     BedrijfsNaam VARCHAR(255),
     Email VARCHAR(255) UNIQUE NOT NULL,

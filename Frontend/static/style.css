@@ -637,6 +637,30 @@ select {
   vertical-align: -1px
 }
 
+.tma-emotionele_balans {
+  --c: #ee7552;
+}
+
+.tma-motieven {
+  --c: #f8b500;
+}
+
+.tma-sociale_talenten {
+  --c: #aecd45;
+}
+
+.tma-beinvloedende_talenten {
+  --c: #d0408c;
+}
+
+.tma-leidinggevende_talenten {
+  --c: #4fb47c;
+}
+
+.tma-organisatorische_talenten {
+  --c: #0083c8;
+}
+
 .score {
   display: inline-flex;
   gap: 3px;
@@ -910,6 +934,11 @@ td.n {
   max-width: 640px
 }
 
+.admin-upload-form {
+  max-width: 900px;
+  gap: 20px;
+}
+
 .field {
   min-width: 0;
   display: grid;
@@ -935,10 +964,44 @@ td.n {
   width: 100%
 }
 
+.admin-upload-form input[type="file"] {
+  min-height: 52px;
+  padding: 8px;
+  font-size: .92rem;
+}
+
+.admin-upload-form input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-upload-form input[type="file"]::file-selector-button:hover {
+  border-color: var(--primary);
+}
+
+.admin-upload-form .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.admin-upload-form .btn:disabled:hover {
+  background: var(--primary);
+}
+
 .row2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px
+}
+
+.pdf-upload-row .field > label {
+  min-height: 2.8em;
 }
 
 .login-layout {
@@ -993,6 +1056,10 @@ td.n {
 @media (max-width: 600px) {
   .row2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pdf-upload-row .field > label {
+    min-height: 0;
   }
 
   .logo {
@@ -1072,4 +1139,68 @@ td.n {
   .page-competenties .summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.form-error {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #ef6b73;
+  border-radius: 8px;
+  background: #3b1f26;
+  color: #ffe1e3;
+}
+
+.panel .form-error {
+  color: #ffe1e3;
+}
+
+.form-success {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #01bc9c;
+  border-radius: 8px;
+  background: #103c35;
+  color: #b7f4e7;
+}
+
+.panel .form-success {
+  color: #b7f4e7;
+}
+
+.table-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+#nieuwe-gebruiker-velden,
+#pdf-velden {
+  display: grid;
+  gap: 16px;
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+#gebruiker-aantal {
+  color: var(--muted);
+  font-size: .9rem;
 }

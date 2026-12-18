@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+    {% include "navbar.html" %}
     <main class="login-layout">
         <section class="panel login-card">
             <h1>Nog geen rapport</h1>
@@ -15,11 +16,11 @@
             {% else %}
             <p class="lead">Er is nog geen skills-paspoort voor jouw account. Neem contact op met {% if kijker_rol == "werknemer" %}je werkgever of {% endif %}de beheerder.</p>
             {% endif %}
-            <div class="actions">
-                {% if kijker_rol == "admin" %}<a class="btn" href="/admin.html">Terug naar beheer</a>
-                {% elif kijker_rol == "werkgever" %}<a class="btn" href="/werkgever.html">Terug naar medewerkers</a>
-                {% else %}<a class="btn" href="/uitloggen">Uitloggen</a>{% endif %}
-            </div>
+            {% if kijker_rol == "admin" %}
+            <div class="actions"><a class="btn" href="/admin.html">Terug naar beheer</a></div>
+            {% elif kijker_rol == "werkgever" %}
+            <div class="actions"><a class="btn" href="/werkgever.html">Terug naar medewerkers</a></div>
+            {% endif %}
         </section>
     </main>
 </body>

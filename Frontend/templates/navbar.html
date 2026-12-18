@@ -1,16 +1,33 @@
+{% set naam = gebruiker.naam if gebruiker else "" %}
 <header class="topbar">
-    <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
+    <div class="topbar__inner">
+        <a class="logo" href="/">Leven Lang Ontwikkelen</a>
         <nav aria-label="Hoofdnavigatie">
-            {% if kijker_rol == "admin" %}<a href="/admin.html">← Terug naar beheer</a>
-            {% elif kijker_rol == "werkgever" %}<a href="/werkgever.html">← Terug naar medewerkers</a>
-            {% else %}<a href="/">Home</a>{% endif %}
-            <a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            <a href="/uitloggen">Uitloggen</a>
+            {% if gebruiker %}
+                {% if gebruiker.rol == "admin" %}
+                <a href="/admin.html"{% if actief == "beheer" %} aria-current="page"{% endif %}>Beheer</a>
+                {% elif gebruiker.rol == "werkgever" %}
+                <a href="/werkgever.html"{% if actief == "werkgever" %} aria-current="page"{% endif %}>Medewerkers</a>
+                <a href="/paspoort.html"{% if actief not in ["beheer", "werkgever"] and not bekijkt_ander %} aria-current="page"{% endif %}>Mijn paspoort</a>
+                {% else %}
+                <a href="/paspoort.html"{% if actief not in ["beheer", "werkgever"] and not bekijkt_ander %} aria-current="page"{% endif %}>Mijn paspoort</a>
+                {% endif %}
+                <a href="/uitloggen">Uitloggen</a>
+            {% else %}
+                <a href="/" aria-current="page">Inloggen</a>
+            {% endif %}
         </nav>
+        {% if gebruiker %}
         <div class="user">
-            <span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span>
-            <span class="avatar" aria-hidden="true">MS</span>
+            <span>{{ naam }}</span>
+            <span class="avatar" aria-label="Initialen van {{ naam }}">
+                {% if gebruiker.voornaam and gebruiker.achternaam %}
+                {{ (gebruiker.voornaam[0] ~ gebruiker.achternaam[0])|upper }}
+                {% else %}
+                {{ naam[:2]|upper }}
+                {% endif %}
+            </span>
         </div>
-        <a href="/uitloggen">Uitloggen</a>
+        {% endif %}
     </div>
 </header>

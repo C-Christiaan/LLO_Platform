@@ -276,7 +276,10 @@ def sla_rapport_op(gebruiker_id, kandidaat, competenties, bestandsnamen):
                 if not isinstance(ruwe_drijfveren, dict):
                     continue
 
-                for volgorde, (drijfveer, gegevens) in enumerate(ruwe_drijfveren.items(), start=1):
+                for volgorde, (drijfveer, gegevens) in enumerate(
+                    ruwe_drijfveren.items(),
+                    start=1,
+                ):
                     dna_id = dna_ids.get(drijfveer)
                     if dna_id is None:
                         raise ValueError(

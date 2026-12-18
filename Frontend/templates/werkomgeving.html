@@ -7,19 +7,10 @@
     <meta name="theme-color" content="#01bc9c">
     <title>Ideale werkomgeving – Skills-paspoort – Leven Lang Ontwikkelen</title>
     <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner"><a class="logo" href="/">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie">
-                <a href="/">Home</a><a href="paspoort.html" aria-current="page">Skills-paspoort</a>
-            </nav>
-            <div class="user"><span><!-- BACKEND: User.Username -->{{ rapport.gebruikersnaam }}</span><span class="avatar"
-                    aria-hidden="true">MS</span></div>
-        </div>
-    </header>
+    {% include "navbar.html" %}
     <div class="layout">
         <aside class="side">
             <h2>Mijn skills-paspoort</h2>
