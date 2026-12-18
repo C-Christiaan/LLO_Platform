@@ -1,22 +1,32 @@
 from typing import Optional
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 from pdf_reader import lees_pdf
 from tma_parser import parse_competentiepaspoort, parse_kandidaatrapport
-from database.pdf_upload import sla_pdf_upload_op
-from database.extractie_pdf import sla_pdf_extractie_op
-from database.rapport import maak_rapport_aan
+from database.rapportdata import sla_rapport_op
+from database.gebruikers import get_gebruiker, get_paspoorthouder
 
 router = APIRouter()
 
 
 @router.post("/uploadfile/")
 async def create_upload_file(
+    request: Request,
     file: UploadFile = File(...),
     competentie_file: Optional[UploadFile] = File(None),
     gebruiker_id: int = Form(...),
 ):
     """Read the candidate report and, when provided, its competency report."""
+    sessie_gebruiker_id = request.session.get("gebruiker_id")
+    ingelogde = get_gebruiker(sessie_gebruiker_id) if sessie_gebruiker_id else None
+    if not ingelogde:
+        request.session.clear()
+        return RedirectResponse(url="/", status_code=303)
+    if ingelogde["rol"] != "admin":
+        raise HTTPException(status_code=403, detail="Alleen een beheerder kan rapporten uploaden.")
+    if not get_paspoorthouder(gebruiker_id):
+        raise HTTPException(status_code=400, detail="Kies een geldige werknemer of werkgever.")
+
     uploads = [("kandidaatrapport", file), ("competentiepaspoort", competentie_file)]
     gelezen = {}
 
@@ -39,51 +49,23 @@ async def create_upload_file(
             detail="De kandidaatnaam kon niet uit de PDF worden gehaald.",
         )
     competenties = None
-    bestandsnamen = {"kandidaatrapport": file.filename}
 
     if competentie_file is not None:
         competenties = parse_competentiepaspoort(gelezen["competentiepaspoort"])
-        bestandsnamen["competentiepaspoort"] = competentie_file.filename
 
-    rapport_id = maak_rapport_aan(gebruiker_id, kandidaat["naam"])
-    upload_ids = {}
-
-    for sleutel, upload in uploads:
-        if upload is None:
-            continue
-
-        upload_ids[sleutel] = sla_pdf_upload_op(
+    bestandsnamen = {
+        sleutel: upload.filename
+        for sleutel, upload in uploads
+        if upload is not None
+    }
+    try:
+        sla_rapport_op(
             gebruiker_id=gebruiker_id,
-            rapport_id=rapport_id,
-            bron=sleutel,
-            bestandsnaam=upload.filename,
-            opslagpad="NIET_OPGESLAGEN",
+            kandidaat=kandidaat,
+            competenties=competenties,
+            bestandsnamen=bestandsnamen,
         )
-
-    run_ids = {}
-
-    run_ids["kandidaatrapport"] = sla_pdf_extractie_op(
-        upload_id=upload_ids["kandidaatrapport"],
-        schema_versie_id=1,
-        resultaat={"kandidaat": kandidaat},
-    )
-
-    if competenties is not None:
-        run_ids["competentiepaspoort"] = sla_pdf_extractie_op(
-            upload_id=upload_ids["competentiepaspoort"],
-            schema_versie_id=1,
-            resultaat={"talenten_en_competenties": competenties},
-        )
-    scores_per_dimensie = {
-        dimensie: {
-            talent: gegevens["score"]
-            for talent, gegevens in onderdeel["talenten"].items()
-        }
-        for dimensie, onderdeel in kandidaat["dimensies"].items()
-    }
-    secties = {
-        dimensie: onderdeel["toelichting"]
-        for dimensie, onderdeel in kandidaat["dimensies"].items()
-    }
+    except ValueError as fout:
+        raise HTTPException(status_code=400, detail=str(fout)) from fout
 
     return RedirectResponse(url=f"/medewerker/{gebruiker_id}/paspoort.html", status_code=303)

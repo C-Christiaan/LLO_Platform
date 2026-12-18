@@ -6,7 +6,7 @@ VALUES (1, 'Mats van Splunter', 'werknemer', 'mats@test.nl', 'testhash', CURDATE
 INSERT INTO TMARapport (Rapport_id, User_id, RapportDatum, NaamOpRapport, CreatedAt)
 VALUES (1, 1, '2026-11-09', 'Mats van Splunter', CURDATE());
 
-INSERT INTO Drijfveren (Drijfveer_id, Drijfveren, CreatedAt) VALUES
+INSERT IGNORE INTO Drijfveren (Drijfveer_id, Drijfveren, CreatedAt) VALUES
 (1,  'Eigenwaarde', CURDATE()),
 (2,  'Ontzag', CURDATE()),
 (3,  'Steunbehoefte', CURDATE()),
@@ -30,7 +30,7 @@ INSERT INTO Drijfveren (Drijfveer_id, Drijfveren, CreatedAt) VALUES
 (21, 'Orde & structuur', CURDATE()),
 (22, 'Pragmatisme', CURDATE());
 
-INSERT INTO Competentie (Competentie_id, Naam) VALUES
+INSERT IGNORE INTO Competentie (Competentie_id, Naam) VALUES
 (1,  'Stressbestendigheid'),
 (2,  'Initiatief'),
 (3,  'Leervermogen'),
@@ -256,9 +256,6 @@ INSERT INTO CompetentiePotentieelDrijfveer (Potentieel_id, Volgorde, DNA_id, Omg
 (30,1,2,0),(30,2,8,0),
 (31,1,8,0),(31,2,5,0),
 (32,1,12,0),(32,2,10,0);
-
-ALTER TABLE CompetentiePotentieel
-  MODIFY Talentniveau ENUM('Veel talent','Talent','Matig talent','Weinig talent') NOT NULL;
 
 INSERT INTO CompetentiePotentieel (Potentieel_id, Rapport_id, Competentie_id, Leerbaarheid, Talentniveau) VALUES
 (33, 1, 33, 4.00, 'Matig talent'),

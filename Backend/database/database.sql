@@ -46,7 +46,7 @@ CREATE TABLE `User` (
 -- DRIJFVEREN
 
 CREATE TABLE Drijfveren (
-    Drijfveer_id INT UNSIGNED NOT NULL,
+    Drijfveer_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     UserId INT,
     Drijfveren VARCHAR(255) NOT NULL UNIQUE,
     CreatedAt DATE NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE Drijfveren (
 -- COMPETENTIE
 
 CREATE TABLE Competentie (
-    Competentie_id INT UNSIGNED NOT NULL,
+    Competentie_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Naam VARCHAR(255) NOT NULL UNIQUE,
     UserId INT,
     PRIMARY KEY (Competentie_id)
@@ -67,7 +67,7 @@ CREATE TABLE Competentie (
 -- EXTRACTIE SCHEMA VERSIE
 
 CREATE TABLE ExtractieSchemaVersie (
-    SchemaVersie_id INT UNSIGNED NOT NULL,
+    SchemaVersie_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     UserId INT,
     Versie VARCHAR(40) NOT NULL UNIQUE,
     VeldMapping JSON NOT NULL,
@@ -79,8 +79,9 @@ CREATE TABLE ExtractieSchemaVersie (
 -- PDF UPLOAD
 
 CREATE TABLE PdfUpload (
-    Upload_id INT UNSIGNED NOT NULL,
+    Upload_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
+    Rapport_id INT UNSIGNED NOT NULL,
     Bron VARCHAR(80) NOT NULL,
     Bestandsnaam VARCHAR(255) NOT NULL,
     PdfOpslagsleutel VARCHAR(255) NOT NULL,
@@ -95,8 +96,7 @@ CREATE TABLE PdfUpload (
 -- PDF EXTRACTIE
 
 CREATE TABLE PdfExtractie (
-    Run_id INT UNSIGNED NOT NULL,
-    User_id INT,
+    Run_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Upload_id INT UNSIGNED NOT NULL,
     SchemaVersie_id INT UNSIGNED NOT NULL,
     UitgevoerdOp DATETIME NOT NULL,
@@ -130,11 +130,15 @@ CREATE TABLE TMARapport (
         REFERENCES PdfExtractie(Run_id)
 );
 
+ALTER TABLE PdfUpload
+    ADD CONSTRAINT fk_pdfupload_rapport
+    FOREIGN KEY (Rapport_id) REFERENCES TMARapport(Rapport_id);
+
 
 -- PERSOONLIJKHEID
 
 CREATE TABLE Persoonlijkheid (
-    Persoonlijkheid_id INT UNSIGNED NOT NULL,
+    Persoonlijkheid_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     SamenvattingPersoonlijkheid TEXT NULL,
     Consistency INT NULL,
@@ -150,7 +154,7 @@ CREATE TABLE Persoonlijkheid (
 -- KWALITEITEN
 
 CREATE TABLE Kwaliteiten (
-    Kwaliteiten_id INT UNSIGNED NOT NULL,
+    Kwaliteiten_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     Kwaliteiten TEXT NULL,
     CreatedAt DATE NOT NULL,
@@ -164,7 +168,7 @@ CREATE TABLE Kwaliteiten (
 -- IDEALE WERKOMGEVING
 
 CREATE TABLE IdealeWerkomgeving (
-    Werkomgeving_id INT UNSIGNED NOT NULL,
+    Werkomgeving_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     IdealeWerkomgeving TEXT NULL,
     CreatedAt DATE NOT NULL,
@@ -178,7 +182,7 @@ CREATE TABLE IdealeWerkomgeving (
 -- COMMUNICATIE
 
 CREATE TABLE Communicatie (
-    Communicatie_id INT UNSIGNED NOT NULL,
+    Communicatie_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     Effectief TEXT NULL,
     CreatedAt DATE NOT NULL,
@@ -192,7 +196,7 @@ CREATE TABLE Communicatie (
 -- LEER EN ONTWIKKELSTIJL
 
 CREATE TABLE LeerEnOntwikkelstijl (
-    Ontwikkelstijl_id INT UNSIGNED NOT NULL,
+    Ontwikkelstijl_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     Uitleg TEXT NULL,
     Grafiek JSON NULL,
@@ -207,7 +211,7 @@ CREATE TABLE LeerEnOntwikkelstijl (
 -- WERKERVARING
 
 CREATE TABLE WerkErvaring (
-    Ervaring_id INT UNSIGNED NOT NULL,
+    Ervaring_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     FunctieTitel VARCHAR(255) NOT NULL,
     BedrijfsNaam VARCHAR(255) NOT NULL,
@@ -225,7 +229,7 @@ CREATE TABLE WerkErvaring (
 -- OPLEIDING
 
 CREATE TABLE Opleiding (
-    Opleiding_id INT UNSIGNED NOT NULL,
+    Opleiding_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     User_id INT UNSIGNED NOT NULL,
     Niveau VARCHAR(50) NULL,
     SubNiveau VARCHAR(50) NULL,
@@ -246,8 +250,7 @@ CREATE TABLE Opleiding (
 -- ONDERDEEL
 
 CREATE TABLE Onderdeel (
-    Onderdeel_id INT UNSIGNED NOT NULL,
-    User_id INT,
+    Onderdeel_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Rapport_id INT UNSIGNED NOT NULL,
     Drijfveer_id INT UNSIGNED NOT NULL,
     Onderdeel VARCHAR(255) NOT NULL,
@@ -270,9 +273,8 @@ CREATE TABLE Onderdeel (
 -- TALENTEN DNA
 
 CREATE TABLE TalentenDNA (
-    DNA_id INT UNSIGNED NOT NULL,
+    DNA_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Onderdeel_id INT UNSIGNED NOT NULL,
-    User_id INT,
     PRIMARY KEY (DNA_id),
 
     FOREIGN KEY (Onderdeel_id)
@@ -283,12 +285,11 @@ CREATE TABLE TalentenDNA (
 -- COMPETENTIE POTENTIEEL
 
 CREATE TABLE CompetentiePotentieel (
-    Potentieel_id INT UNSIGNED NOT NULL,
+    Potentieel_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     Rapport_id INT UNSIGNED NOT NULL,
     Competentie_id INT UNSIGNED NOT NULL,
-    User_id INT,
     Leerbaarheid DECIMAL(4,2) NOT NULL,
-    Talentniveau ENUM('Veel talent', 'Talent') NOT NULL,
+    Talentniveau ENUM('Veel talent', 'Talent', 'Matig talent', 'Weinig talent') NOT NULL,
     PRIMARY KEY (Potentieel_id),
 
     FOREIGN KEY (Rapport_id)
@@ -306,7 +307,6 @@ CREATE TABLE CompetentiePotentieelDrijfveer (
     Volgorde TINYINT UNSIGNED NOT NULL,
     DNA_id INT UNSIGNED NOT NULL,
     Omgekeerd BOOLEAN NOT NULL,
-    User_id INT,
 
     PRIMARY KEY (Potentieel_id, Volgorde),
 
@@ -316,3 +316,82 @@ CREATE TABLE CompetentiePotentieelDrijfveer (
     FOREIGN KEY (DNA_id)
         REFERENCES TalentenDNA(DNA_id)
 );
+
+INSERT IGNORE INTO Drijfveren (Drijfveer_id, Drijfveren, CreatedAt) VALUES
+(1, 'Eigenwaarde', CURDATE()),
+(2, 'Ontzag', CURDATE()),
+(3, 'Steunbehoefte', CURDATE()),
+(4, 'Stressbestendig & druk', CURDATE()),
+(5, 'Aanzienbehoefte', CURDATE()),
+(6, 'Afwisseling', CURDATE()),
+(7, 'Ambitie & uitdaging', CURDATE()),
+(8, 'Conformeren', CURDATE()),
+(9, 'Extraversie', CURDATE()),
+(10, 'Hulpverlenen', CURDATE()),
+(11, 'Sociale empathie', CURDATE()),
+(12, 'Sociabiliteit & contact', CURDATE()),
+(13, 'Dominantie', CURDATE()),
+(14, 'Energie & actie', CURDATE()),
+(15, 'Confrontatie', CURDATE()),
+(16, 'Volharding', CURDATE()),
+(17, 'Besluiten nemen', CURDATE()),
+(18, 'Onafhankelijk denken & handelen', CURDATE()),
+(19, 'Verantwoording & leiderschap', CURDATE()),
+(20, 'Doelgerichtheid', CURDATE()),
+(21, 'Orde & structuur', CURDATE()),
+(22, 'Pragmatisme', CURDATE());
+
+INSERT IGNORE INTO Competentie (Competentie_id, Naam) VALUES
+(1, 'Stressbestendigheid'),
+(2, 'Initiatief'),
+(3, 'Leervermogen'),
+(4, 'Prestatiemotivatie'),
+(5, 'Ambitie'),
+(6, 'Ondernemerschap'),
+(7, 'Energie'),
+(8, 'Vasthoudendheid'),
+(9, 'Verantwoordelijkheid'),
+(10, 'Aanpassingsvermogen'),
+(11, 'Onafhankelijkheid'),
+(12, 'Innoverend vermogen'),
+(13, 'Commercieel vermogen'),
+(14, 'Creativiteit'),
+(15, 'Groepsgericht leidinggeven'),
+(16, 'Leidinggeven'),
+(17, 'Resultaatgerichtheid'),
+(18, 'Visie'),
+(19, 'Assertiviteit'),
+(20, 'Durf'),
+(21, 'Besluitvaardigheid'),
+(22, 'Oordeelsvorming'),
+(23, 'Organisatiesensitiviteit'),
+(24, 'Flexibel gedrag'),
+(25, 'Overtuigingskracht'),
+(26, 'Omgevingsbewustzijn'),
+(27, 'Presenteren'),
+(28, 'Kwaliteitsgerichtheid'),
+(29, 'Discipline'),
+(30, 'Managementidentificatie'),
+(31, 'Optreden'),
+(32, 'Samenwerken'),
+(33, 'Delegeren'),
+(34, 'Onderhandelen'),
+(35, 'Plannen & organiseren'),
+(36, 'Sociabiliteit'),
+(37, 'Voortgangscontrole'),
+(38, 'Klantgerichtheid'),
+(39, 'Coachen'),
+(40, 'Ontwikkelen van medewerkers'),
+(41, 'Conflicthantering'),
+(42, 'Netwerken'),
+(43, 'Aandacht voor details'),
+(44, 'Inlevingsvermogen'),
+(45, 'Luisteren');
+
+INSERT IGNORE INTO ExtractieSchemaVersie
+    (SchemaVersie_id, Versie, VeldMapping, VastgelegdOp)
+VALUES
+    (1, '1.0', JSON_OBJECT(
+        'kandidaat', '$.kandidaat',
+        'talenten_en_competenties', '$.talenten_en_competenties'
+    ), NOW());
