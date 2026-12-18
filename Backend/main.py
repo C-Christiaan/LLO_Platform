@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-
+from upload import router
 from config import SECRET_KEY
 from authenticatie import controleer_login, hash_wachtwoord
 from database.ophalen import get_alles_ophalen
@@ -19,6 +19,8 @@ from database.gebruikers import (
     get_paspoorthouder,
     maak_gebruiker,
 )
+from database.extractie_pdf import haal_extracties_op
+from database.radar import bouw_radar
 
 BASIS = Path(__file__).resolve().parent.parent
 
@@ -59,6 +61,74 @@ PAGINAS = {
 }
 
 ROLLEN = ("werknemer", "werkgever", "admin")
+
+TMA_DIMENSIES = {
+    "emotionele_balans": ("Emotionele balans", "#ee7552"),
+    "motieven": ("Motieven", "#f8b500"),
+    "sociale_talenten": ("Sociale talenten", "#aecd45"),
+    "beinvloedende_talenten": ("Beïnvloedende talenten", "#d0408c"),
+    "leidinggevende_talenten": ("Leidinggevende talenten", "#4fb47c"),
+    "organisatorische_talenten": ("Organisatorische talenten", "#0083c8"),
+}
+
+COMPETENTIENIVEAUS = (
+    ("Veel talent", 4),
+    ("Talent", 3),
+    ("Matig talent", 2),
+    ("Weinig talent", 1),
+)
+
+
+def competenties_uit_pdf(competentie_data):
+    niveau_namen = {
+        "veel_talent": "Veel talent",
+        "talent": "Talent",
+        "matig_talent": "Matig talent",
+        "weinig_talent": "Weinig talent",
+    }
+    lijst = []
+
+    for item in competentie_data.get("competenties", []):
+        niveau = niveau_namen.get(item.get("niveau"), item.get("niveau"))
+        ruwe_drijfveren = item.get("drijfveren") or {}
+        if isinstance(ruwe_drijfveren, dict):
+            drijfveren = [
+                {
+                    "naam": naam,
+                    "cijfer": gegevens.get("score"),
+                    "omgekeerd": gegevens.get("omgekeerd", False),
+                }
+                for naam, gegevens in ruwe_drijfveren.items()
+                if isinstance(gegevens, dict)
+            ]
+        else:
+            drijfveren = ruwe_drijfveren
+
+        lijst.append(
+            {
+                "naam": item.get("competentie", item.get("naam", "")),
+                "leerbaarheid": item.get("leerbaarheid"),
+                "niveau": niveau,
+                "drijfveren": drijfveren,
+            }
+        )
+
+    niveaus = [
+        {
+            "naam": naam,
+            "punten": punten,
+            "competenties": [item for item in lijst if item["niveau"] == naam],
+        }
+        for naam, punten in COMPETENTIENIVEAUS
+    ]
+    return {
+        "lijst": lijst,
+        "niveaus": niveaus,
+        "totaal": len(lijst),
+        "talent_competenties": [
+            item for item in lijst if item["niveau"] in ("Veel talent", "Talent")
+        ],
+    }
 
 
 # ---------- Beveiliging ----------
@@ -374,6 +444,128 @@ def toon_paspoortpagina(
             name="geen_rapport.html",
             context=kijker,
         )
+
+    extracties = haal_extracties_op(context["rapport"]["id"])
+    kandidaat_extractie = next(
+        (rij for rij in extracties if rij["Bron"] == "kandidaatrapport"),
+        None,
+    )
+    competentie_extractie = next(
+        (rij for rij in extracties if rij["Bron"] == "competentiepaspoort"),
+        None,
+    )
+    kandidaat_data = (
+        kandidaat_extractie["ResultaatJSON"].get("kandidaat", {})
+        if kandidaat_extractie
+        else {}
+    )
+    competentie_data = (
+        competentie_extractie["ResultaatJSON"].get("talenten_en_competenties", {})
+        if competentie_extractie
+        else {}
+    ) or {}
+
+    context["tma_dimensies"] = []
+    context["pdf_leerstijl"] = context.get("leer", {}).get("alineas", [])
+    context["pdf_ontwikkeling"] = []
+    context["communicatie_data"] = {
+        "effectief": context.get("communicatie", []),
+        "vermijden": [],
+    }
+
+    if kandidaat_extractie:
+        talentbeschrijvingen = competentie_data.get("talentbeschrijvingen", {}) or {}
+        dimensies = []
+        radar_onderdelen = []
+        opvallende_talenten = []
+
+        for sleutel, dimensie in kandidaat_data.get("dimensies", {}).items():
+            titel, kleur = TMA_DIMENSIES.get(sleutel, (sleutel, "#0083c8"))
+            talenten = []
+
+            for naam, gegevens in (dimensie.get("talenten") or {}).items():
+                score = gegevens.get("score")
+                talenten.append(
+                    {
+                        "naam": naam,
+                        "score": score,
+                        "profiel": gegevens.get("profiel"),
+                        "beschrijving": talentbeschrijvingen.get(naam),
+                    }
+                )
+                if score is not None:
+                    radar_onderdelen.append(
+                        {"naam": naam, "cijfer": score, "groep": titel}
+                    )
+                    if score in (1, 2, 3, 7, 8, 9):
+                        opvallende_talenten.append(
+                            {
+                                "naam": naam,
+                                "profiel": gegevens.get("profiel"),
+                                "cijfer": score,
+                                "niveau": "hoog" if score >= 7 else "laag",
+                            }
+                        )
+
+            if talenten:
+                dimensies.append(
+                    {
+                        "titel": titel,
+                        "kleur": kleur,
+                        "samenvatting": dimensie.get("samenvatting", []),
+                        "talenten": talenten,
+                    }
+                )
+
+        context["tma_dimensies"] = dimensies
+        context["radar"] = bouw_radar(radar_onderdelen)
+        context["talenten"] = sorted(
+            opvallende_talenten,
+            key=lambda talent: (-talent["cijfer"], talent["naam"]),
+        )
+        context["rapport"]["naam"] = kandidaat_data.get("naam") or context["rapport"].get("naam")
+        persoonlijkheid = kandidaat_data.get("persoonlijkheid", {})
+        context["pers"] = {
+            "alineas": persoonlijkheid.get("samenvatting", []),
+            "consistentie": kandidaat_data.get("consistentiescore"),
+        }
+        context["kwaliteiten"] = kandidaat_data.get("kwaliteiten", [])
+        context["valkuilen"] = kandidaat_data.get("valkuilen", [])
+        context["communicatie_data"] = kandidaat_data.get(
+            "communicatie", {"effectief": [], "vermijden": []}
+        )
+        context["werkomgeving"] = kandidaat_data.get("werkomgeving", [])
+        context["pdf_leerstijl"] = kandidaat_data.get("leerstijl", [])
+        context["pdf_ontwikkeling"] = kandidaat_data.get("ontwikkeling", [])
+
+    if competentie_extractie:
+        context["comp"] = competenties_uit_pdf(competentie_data)
+        context["competentie_data"] = competentie_data
+
+    niveau_veel_talent = next(
+        (
+            niveau["competenties"]
+            for niveau in context.get("comp", {}).get("niveaus", [])
+            if niveau["naam"] == "Veel talent"
+        ),
+        [],
+    )
+    context["paspoort_statistieken"] = {
+        "talenten": (
+            sum(
+                len(dimensie.get("talenten", {}))
+                for dimensie in kandidaat_data.get("dimensies", {}).values()
+            )
+            if kandidaat_extractie
+            else len(context.get("radar", {}).get("sectoren", []))
+        ),
+        "competenties_veel_talent": len(niveau_veel_talent),
+        "competenties_totaal": context.get("comp", {}).get("totaal", 0),
+        "consistentie": context.get("pers", {}).get("consistentie"),
+    }
+
+    if pagina == "competenties":
+        context["competentie_data"] = competentie_data
 
     context["actief"] = pagina
     context.update(kijker)

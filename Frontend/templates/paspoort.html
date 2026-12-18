@@ -1,10 +1,3 @@
-{% set paspoort_statistieken = {
-    "talenten": talenten | length,
-    "competenties_veel_talent": comp.niveaus["Veel talent"] | length,
-    "competenties_totaal": comp.totaal,
-    "consistentie": pers.consistentie
-} %}
-
 <!DOCTYPE html>
 <html lang="nl">
 
@@ -44,10 +37,10 @@
                     <p>Dit paspoort laat zien wat je drijft en waar je talent ligt, op basis van de TMA Talentenanalyse.
                     </p>
                     <div class="tags">
-                        {% for talent in comp.talent_competenties %}
+                        {% for talent in talenten %}
                             <span class="tag tag--{{ talent.niveau }}"
                                 title="{{ talent.naam }}">
-                                {{ talent.naam }}
+                                {{ talent.profiel or talent.naam }}
                             </span>
                         {% else %}
                             <span class="meta">Geen opvallende talenten gevonden.</span>

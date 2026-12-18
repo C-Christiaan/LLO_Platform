@@ -48,6 +48,20 @@ COMPETENTIES = [
     "Managementidentificatie", "Conflicthantering",
 ]
 
+OMGEKEERDE_COMPETENTIEDRIJFVEREN = {
+    ("Aanpassingsvermogen", "Orde & structuur"),
+    ("Onafhankelijkheid", "Steunbehoefte"),
+    ("Creativiteit", "Orde & structuur"),
+    ("Creativiteit", "Conformeren"),
+    ("Durf", "Conformeren"),
+    ("Flexibel gedrag", "Orde & structuur"),
+    ("Flexibel gedrag", "Conformeren"),
+    ("Kwaliteitsgerichtheid", "Afwisseling"),
+    ("Delegeren", "Hulpverlenen"),
+    ("Delegeren", "Verantwoording & leiderschap"),
+    ("Conflicthantering", "Confrontatie"),
+}
+
 
 def _norm(tekst):
     """Normalize accents, whitespace and common PDF extraction artifacts."""
@@ -343,6 +357,11 @@ def _competentie_rijen(paginas, niveaus):
             continue
         score = float(waarde.group(1))
         scores_drijfveren = _scores(blok[waarde.end():], talent_namen)
+        for drijfveer, gegevens in scores_drijfveren.items():
+            gegevens["omgekeerd"] = (
+                naam,
+                drijfveer,
+            ) in OMGEKEERDE_COMPETENTIEDRIJFVEREN
         niveau = niveaus.get(naam) or (
             "veel_talent" if score >= 7 else
             "talent" if score >= 4.5 else
