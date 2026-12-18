@@ -3,3 +3,7 @@ uvicorn
 jinja2
 python-dotenv
 mysql-connector-python
+pypdf
+python-multipart
+bcrypt
+itsdangerous

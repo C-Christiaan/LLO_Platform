@@ -29,6 +29,7 @@
         </aside>
         <main>
             <div class="crumbs">Skills-paspoort</div>
+            {% if melding %}<p role="status" class="form-success">{{ melding }}</p>{% endif %}
             <section class="panel hero">
                 <div>
                     <h1><!-- BACKEND: TMARapport.NaamOpRapport -->{{ rapport.naam }}</h1>

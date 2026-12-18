@@ -1,4 +1,5 @@
 import mysql.connector
+
 from database.koppeling.verbinding import maak_verbinding
 
 
@@ -6,18 +7,38 @@ class EmailBestaatAl(Exception):
     pass
 
 
+NAAM_SQL = """
+COALESCE(
+    NULLIF(
+        TRIM(CONCAT_WS(' ', NULLIF({prefix}Voornaam, ''), NULLIF({prefix}Achternaam, ''))),
+        ''
+    ),
+    {prefix}Username
+)
+"""
+
+
+def _naam_select(prefix=""):
+    return NAAM_SQL.format(prefix=prefix)
+
+
 def _schoon(tekst):
     return (tekst or "").strip()
 
 
 def get_gebruiker(gebruiker_id: int):
-    """De huidige gegevens van één gebruiker (of None als hij niet bestaat)."""
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT User_id AS id, Username AS naam, Role AS rol, BedrijfsNaam AS bedrijf
+            f"""
+            SELECT User_id AS id,
+                   {_naam_select()} AS naam,
+                   Voornaam AS voornaam,
+                   Achternaam AS achternaam,
+                   Role AS rol,
+                   BedrijfsNaam AS bedrijf,
+                   Email AS email
             FROM `User`
             WHERE User_id = %s
             """,
@@ -33,8 +54,13 @@ def get_gebruiker_op_email(email: str):
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT User_id AS id, Username AS naam, Role AS rol, PasswordHash AS wachtwoord_hash
+            f"""
+            SELECT User_id AS id,
+                   {_naam_select()} AS naam,
+                   Voornaam AS voornaam,
+                   Achternaam AS achternaam,
+                   Role AS rol,
+                   PasswordHash AS wachtwoord_hash
             FROM `User`
             WHERE Email = %s
             """,
@@ -46,19 +72,25 @@ def get_gebruiker_op_email(email: str):
 
 
 def get_alle_gebruikers():
-    """Voor de beheerder: alle gebruikers met de datum van hun nieuwste rapport."""
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT u.User_id AS id, u.Username AS naam, u.Email AS email, u.Role AS rol,
+            f"""
+            SELECT u.User_id AS id,
+                   {_naam_select("u.")} AS naam,
+                   u.Voornaam AS voornaam,
+                   u.Achternaam AS achternaam,
+                   u.Email AS email,
+                   u.Role AS rol,
                    u.BedrijfsNaam AS bedrijf,
                    DATE_FORMAT(MAX(r.RapportDatum), '%d-%m-%Y') AS rapportdatum
             FROM `User` u
             LEFT JOIN TMARapport r ON r.User_id = u.User_id
-            GROUP BY u.User_id, u.Username, u.Email, u.Role, u.BedrijfsNaam
-            ORDER BY u.Username
+            GROUP BY
+                u.User_id, u.Username, u.Voornaam, u.Achternaam,
+                u.Email, u.Role, u.BedrijfsNaam
+            ORDER BY u.Voornaam, u.Achternaam
             """
         )
         return cursor.fetchall()
@@ -67,22 +99,27 @@ def get_alle_gebruikers():
 
 
 def get_medewerkers(bedrijf: str):
-    """Voor de werkgever: alleen de werknemers van dit bedrijf."""
     bedrijf = _schoon(bedrijf)
-    if not bedrijf:  # zonder bedrijfsnaam mag je niemand zien
+    if not bedrijf:
         return []
+
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT u.User_id AS id, u.Username AS naam, u.Email AS email,
+            f"""
+            SELECT u.User_id AS id,
+                   {_naam_select("u.")} AS naam,
+                   u.Voornaam AS voornaam,
+                   u.Achternaam AS achternaam,
+                   u.Email AS email,
                    DATE_FORMAT(MAX(r.RapportDatum), '%d-%m-%Y') AS rapportdatum
             FROM `User` u
             LEFT JOIN TMARapport r ON r.User_id = u.User_id
             WHERE u.Role = 'werknemer' AND u.BedrijfsNaam = %s
-            GROUP BY u.User_id, u.Username, u.Email
-            ORDER BY u.Username
+            GROUP BY
+                u.User_id, u.Username, u.Voornaam, u.Achternaam, u.Email
+            ORDER BY u.Voornaam, u.Achternaam
             """,
             (bedrijf,),
         )
@@ -92,18 +129,23 @@ def get_medewerkers(bedrijf: str):
 
 
 def get_medewerker(medewerker_id: int, bedrijf: str):
-    """Geeft de werknemer alleen terug als hij bij dit bedrijf hoort, anders None."""
     bedrijf = _schoon(bedrijf)
     if not bedrijf:
         return None
+
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT User_id AS id, Username AS naam
+            f"""
+            SELECT User_id AS id,
+                   {_naam_select()} AS naam,
+                   Voornaam AS voornaam,
+                   Achternaam AS achternaam
             FROM `User`
-            WHERE User_id = %s AND Role = 'werknemer' AND BedrijfsNaam = %s
+            WHERE User_id = %s
+              AND Role = 'werknemer'
+              AND BedrijfsNaam = %s
             """,
             (medewerker_id, bedrijf),
         )
@@ -113,38 +155,62 @@ def get_medewerker(medewerker_id: int, bedrijf: str):
 
 
 def get_paspoorthouder(gebruiker_id: int):
-    """Voor de beheerder: elke gebruiker die een paspoort kan hebben (dus geen beheerders)."""
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT User_id AS id, Username AS naam
+            f"""
+            SELECT User_id AS id,
+                   {_naam_select()} AS naam,
+                   Voornaam AS voornaam,
+                   Achternaam AS achternaam
             FROM `User`
-            WHERE User_id = %s AND Role IN ('werknemer', 'werkgever')
+            WHERE User_id = %s
+              AND Role IN ('werknemer', 'werkgever')
             """,
             (gebruiker_id,),
         )
         return cursor.fetchone()
     finally:
         verbinding.close()
-        
 
-def maak_gebruiker(naam: str, email: str, rol: str, wachtwoord_hash: str, bedrijf: str | None = None) -> int:
+
+def maak_gebruiker(
+    voornaam: str,
+    achternaam: str,
+    email: str,
+    rol: str,
+    wachtwoord_hash: str,
+    bedrijf: str | None = None,
+) -> int:
+    voornaam = _schoon(voornaam)
+    achternaam = _schoon(achternaam)
+    naam = f"{voornaam} {achternaam}".strip()
+
     verbinding = maak_verbinding()
     try:
         cursor = verbinding.cursor()
         cursor.execute(
             """
-            INSERT INTO `User` (Username, Role, BedrijfsNaam, Email, PasswordHash, CreatedAt)
-            VALUES (%s, %s, %s, %s, %s, CURDATE())
+            INSERT INTO `User`
+                (Username, Voornaam, Achternaam, Role, BedrijfsNaam,
+                 Email, PasswordHash, CreatedAt)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, CURDATE())
             """,
-            (naam, rol, _schoon(bedrijf) or None, email, wachtwoord_hash),
+            (
+                naam,
+                voornaam,
+                achternaam,
+                rol,
+                _schoon(bedrijf) or None,
+                email,
+                wachtwoord_hash,
+            ),
         )
         verbinding.commit()
         return cursor.lastrowid
     except mysql.connector.IntegrityError as fout:
-        if fout.errno == 1062:  # dubbel e-mailadres
+        if fout.errno == 1062:
             raise EmailBestaatAl() from fout
         raise
     finally:
@@ -161,5 +227,39 @@ def stel_wachtwoord_in(email: str, wachtwoord_hash: str) -> bool:
         )
         verbinding.commit()
         return cursor.rowcount > 0
+    finally:
+        verbinding.close()
+
+
+def werk_gebruiker_bij(
+    gebruiker_id: int,
+    voornaam: str,
+    achternaam: str,
+    email: str,
+) -> None:
+    voornaam = _schoon(voornaam)
+    achternaam = _schoon(achternaam)
+    email = _schoon(email).lower()
+    naam = f"{voornaam} {achternaam}".strip()
+
+    verbinding = maak_verbinding()
+    try:
+        cursor = verbinding.cursor()
+        cursor.execute(
+            """
+            UPDATE `User`
+            SET Username = %s,
+                Voornaam = %s,
+                Achternaam = %s,
+                Email = %s
+            WHERE User_id = %s
+            """,
+            (naam, voornaam, achternaam, email, gebruiker_id),
+        )
+        verbinding.commit()
+    except mysql.connector.IntegrityError as fout:
+        if fout.errno == 1062:
+            raise EmailBestaatAl() from fout
+        raise
     finally:
         verbinding.close()

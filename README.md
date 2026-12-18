@@ -1,151 +1,74 @@
-# Skills Paspoort – Scrum Project
+# Skills-paspoort
 
-Welkom bij de repository van het Skills Paspoort-project.
+Skills-paspoort is een webapplicatie voor het verwerken van TMA-rapporten en het bekijken van persoonlijke skills-paspoorten. De applicatie gebruikt FastAPI, Jinja2 en MySQL.
 
-Deze repository is de start voor ons projectteam en bevat de basis voor een goede Scrum-workflow in GitHub. Je vindt hier de standaard voor user stories, pull requests, reviews en projectbeheer.
+## Wat de applicatie doet
 
-## Over het project
+- Beheerders maken accounts aan en beheren gebruikers.
+- Een beheerder voegt bij een werknemer het kandidaatrapport en het talenten- en competentiepaspoort toe.
+- De app leest de PDF-inhoud uit en slaat de verwerkte gegevens op in MySQL.
+- Werknemers bekijken hun eigen paspoort. Werkgevers bekijken de paspoorten van werknemers die bij hun bedrijf horen.
 
-Het project richt zich op het nabouwen en lokaal beschikbaar maken van een bestaand digitaal Skills Paspoort.
+De originele PDF-bestanden worden niet lokaal bewaard. De uitgelezen gegevens worden in de database opgeslagen.
 
-Op dit moment draait de bestaande website extern. De wens is om de applicatie lokaal beschikbaar te maken, zodat deze eenvoudiger te beheren, ontwikkelen en overzien is.
+## Benodigdheden
 
-De bestaande applicatie wordt opgesplitst. Vanuit het hoofdproject wordt een specifiek onderdeel afgesplitst naar een eigen repository. Dit afgesplitste onderdeel vormt de basis voor onze verdere ontwikkeling.
+- Python 3.10 of hoger
+- MySQL
+- Een databasegebruiker met rechten op de database `lloPlatform`
 
-Het doel is om een werkende applicatie te ontwikkelen die op basis van twee persoonlijkheidstesten een persoonlijk Skills Paspoort samenstelt.
+## Lokaal instellen
 
-### Functionaliteiten
+Start eerst MySQL. Maak daarna in PowerShell een lokaal configuratiebestand:
 
-De gebruiker kan een eigen analyse maken, waarna de resultaten van beide testen met elkaar worden vergeleken. Hiermee wordt gecontroleerd in hoeverre de uitkomsten overeenkomen.
+1. Kopieer `Backend/.env.example` naar `Backend/.env`.
+2. Vul in `Backend/.env` je MySQL-host, databasegebruiker en wachtwoord in.
+3. Genereer een unieke sleutel voor `SECRET_KEY` met:
 
-Op basis van de verzamelde gegevens wordt met behulp van Claude een digitaal Skills Paspoort gegenereerd. Dit paspoort moet downloadbaar zijn.
+   ```powershell
+   py -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
 
-Het Skills Paspoort bevat de volgende onderdelen:
+4. Plak de gegenereerde waarde achter `SECRET_KEY=` in `Backend/.env`.
+5. Laat `COOKIE_HTTPS_ONLY=false` staan voor lokaal gebruik via HTTP. Zet dit op `true` wanneer de app via HTTPS draait.
 
-- **Persoonlijkheid** – inzicht in persoonlijke eigenschappen.
-- **Leervoorkeur** – inzicht in de manier waarop iemand het liefst leert.
-- **Ideale werkomgeving** – inzicht in de werkomgeving die het beste bij iemand past.
-- **Kennis & competenties** – overzicht van aanwezige kennis en vaardigheden.
-- **Talenten & drijfveren** – inzicht in persoonlijke talenten, motivaties en drijfveren.
+`Backend/.env` bevat geheime gegevens en hoort niet in Git.
 
-Daarnaast geeft het paspoort inzicht in de scores van de gebruiker binnen de verschillende categorieën.
+## Database
 
-### Testgegevens
+`Backend/database/database.sql` bevat de huidige tabellen en benodigde catalogusgegevens. **Dit script verwijdert eerst de bestaande database en alle gegevens.** Gebruik het alleen om een lege lokale ontwikkeldatabase op te bouwen. Voer het nooit uit op een database met gegevens of op de database van een klant.
 
-De gegevens van de bestaande testen worden aangeleverd en beschikbaar gesteld voor de ontwikkeling.
+De oude voorbeelddata en eenmalige migraties staan in `afval/database`. De FastAPI-app voert die bestanden niet uit.
 
-Tijdens de eerdere testfase is één testpersoon (Mats) gebruikt. Hieruit kwam een melding dat het resultaat niet compleet was, maar het was niet duidelijk welk onderdeel ontbrak.
+## Installeren en starten
 
-Het is daarom belangrijk om tijdens de ontwikkeling aandacht te besteden aan de volledigheid en juistheid van de testresultaten.
+Open PowerShell en voer uit:
 
-## Technische uitgangspunten
+```powershell
+cd Backend
+py -m pip install -r requirements.txt
+py maak_beheerder.py
+py -m uvicorn main:app --reload
+```
 
-De technische specificaties die worden aangeleverd, zijn wensen en geen harde eisen. Er is ruimte om zelf technische keuzes te maken.
+`maak_beheerder.py` vraagt om de gegevens voor het eerste beheerdersaccount. Als er al een account met dat e-mailadres bestaat, kan het script het wachtwoord daarvan opnieuw instellen.
 
-De nadruk ligt op een goed werkende applicatie. De front-end hoeft niet uitgebreid of complex te zijn. Een eenvoudige implementatie met HTML en CSS is voldoende, zolang alle functionaliteiten correct werken.
+Open daarna <http://127.0.0.1:8000> en log in met het beheerdersaccount.
 
-Ondersteuning voor meerdere talen is mogelijk en vormt geen beperking.
+## Een rapport verwerken
 
-De volgende technische keuzes moeten bij de start van het project verder worden onderzocht en vastgesteld:
+Kies in de beheeromgeving de rol **Werknemer**. Vul de accountgegevens in en selecteer beide PDF-bestanden:
 
-- **Programmeertaal:** nog te bepalen.
-- **Database:** nog te bepalen (inclusief relationeel datamodel).
-- **Database-relaties:** op basis van de aangeleverde testgegevens en benodigde functionaliteiten.
-- **Front-end:** eenvoudige implementatie met HTML/CSS is voldoende.
-- **AI-integratie:** gebruik van Claude voor het genereren van het Skills Paspoort.
-- **Export:** het gegenereerde Skills Paspoort moet downloadbaar zijn.
+1. Het kandidaatrapport.
+2. Het talenten- en competentiepaspoort.
 
-## Planning en samenwerking
+De naam in de PDF en de bestandsnamen moeten bij de gekozen kandidaat passen. Na het verwerken bewaart de app de uitgelezen gegevens in MySQL en opent het paspoort.
 
-- **Projectduur:** 5 weken.
-- **Voortgangsmeeting:** iedere dinsdag om 14:00 uur.
-- **Werken op locatie:** één keer per week of één keer per twee weken.
-- **Samenwerking:** ontwikkeling volgens de Scrum-methodiek.
+## Mappen
 
-## Wat staat er al in deze repository?
-
-- een template voor user stories
-- een pull request template
-- een checklist voor Definition of Ready
-- een checklist voor Definition of Done
-- een handleiding voor de GitHub Project setup
-- automatische checks voor de projectstatus
-
-## Hoe werk je met deze repo?
-
-1. Maak een issue aan met een user story.
-2. Controleer of de story voldoet aan de Definition of Ready.
-3. Zet de story in de backlog of in de sprint.
-4. Wijs één persoon aan als eigenaar van de story.
-5. Gebruik de gekoppelde branch voor de ontwikkeling.
-6. Open een pull request wanneer de story klaar is.
-7. Vraag om review en controleer de acceptatiecriteria.
-8. Merge pas nadat alles is goedgekeurd.
-
-## Definition of Ready
-
-Een story mag pas naar de backlog als deze voldoet aan de Definition of Ready.
-
-Lees hier:
-
-- `docs/definition-of-ready.md`
-
-## Definition of Done
-
-Een story is pas Done als alle acceptatiecriteria zijn gehaald, de tests zijn uitgevoerd en de pull request is goedgekeurd en gemerged.
-
-Lees hier:
-
-- `docs/definition-of-done.md`
-
-## GitHub Project
-
-Ons team werkt met een GitHub Project voor planning, status, prioriteit en sprintinzicht.
-
-Lees hier:
-
-- `docs/github-project-setup.md`
-
-## Branch protection en review
-
-De `main` branch wordt beschermd tegen onveilige merges. Denk aan:
-
-- pull request verplicht
-- minimaal één review
-- reviewcommentaar moet opgelost zijn
-- geen directe merge zonder goedkeuring
-
-Rulesets worden niet meegekopieerd bij het maken van een repository vanuit deze template. Importeer na het aanmaken `docs/main_branch_protection.json` (Settings → Rules → Rulesets → Import a ruleset). Zie `docs/main-branch-ruleset.md`.
-
-## Werkwijze per sprint
-
-- check de backlog
-- kies de stories voor de sprint
-- wijs een eigenaar toe
-- werk in de gekoppelde branch
-- open een PR
-- review en merge
-- update de status in het project
-
-## Nieuwe team setup
-
-Voor een nieuw team is er een korte handleiding beschikbaar met alle stappen die je moet doen om een nieuwe repo en project op te zetten.
-
-Lees hier:
-
-- `docs/new-team-setup.md`
-
-## Belangrijk
-
-Gebruik altijd één duidelijke user story per issue.
-
-Maak een story klein genoeg om in één sprint af te ronden.
-
-Schrijf acceptatiecriteria en een testplan zodat de story controleerbaar is.
-
-## Structuur van deze repo
-
-- `.github/ISSUE_TEMPLATE/` – templates voor issues
-- `.github/workflows/` – automatische checks en workflows
-- `.github/scripts/` – scripts voor projectcontrole
-- `docs/` – handleidingen en afspraken
+- `Backend/` bevat de FastAPI-app, PDF-verwerking en databasecode.
+- `Backend/database/` bevat de actuele databasestructuur en databasefuncties.
+- `Frontend/templates/` bevat de Jinja2-pagina's.
+- `Frontend/static/` bevat de CSS en statische bestanden.
+- `docs/` bevat projectafspraken.
+- `afval/` bevat oude of niet door de app gebruikte bestanden.

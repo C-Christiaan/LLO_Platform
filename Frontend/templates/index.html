@@ -10,12 +10,7 @@
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar__inner">
-            <a class="logo" href="/">Leven Lang Ontwikkelen</a>
-            <nav aria-label="Hoofdnavigatie"><a href="/" aria-current="page">Inloggen</a></nav>
-        </div>
-    </header>
+    {% include "navbar.html" %}
 
     <main class="login-layout">
         <section class="panel login-card" aria-labelledby="login-title">
@@ -34,7 +29,7 @@
                     <input id="wachtwoord" name="wachtwoord" type="password"
                            autocomplete="current-password" required>
                 </div>
-                {% if fout %}<p id="login-error" role="alert">{{ fout }}</p>{% endif %}
+                {% if fout %}<p id="login-error" role="alert" class="form-error">{{ fout }}</p>{% endif %}
                 <div class="actions"><button class="btn" type="submit">Inloggen</button></div>
             </form>
         </section>

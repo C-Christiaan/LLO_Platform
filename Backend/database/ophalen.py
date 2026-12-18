@@ -21,7 +21,8 @@ def _regels_uit(cursor, tabel, kolom, id_kolom, gebruiker_id):
         SELECT {kolom} AS tekst
         FROM {tabel}
         WHERE User_id = %s
-        ORDER BY {id_kolom}
+        ORDER BY {id_kolom} DESC
+        LIMIT 1
         """,
         (gebruiker_id,),
     )

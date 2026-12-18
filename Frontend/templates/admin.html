@@ -18,8 +18,7 @@
             <ul>
                 <li><a href="/admin.html" aria-current="page">Overzicht</a></li>
                 <li><a href="#gebruikers">Gebruikers <span class="count">{{ gebruikers|length }}</span></a></li>
-                <li><a href="#upload">Rapport uploaden</a></li>
-                <li><a href="#nieuw">Gebruiker aanmaken</a></li>
+                <li><a href="#upload">Rapport of gebruiker toevoegen</a></li>
             </ul>
         </aside>
 
@@ -32,23 +31,47 @@
                 </div>
             </div>
 
-            {% if melding %}<p role="status">{{ melding }}</p>{% endif %}
+            {% if melding %}<p role="status" class="form-success">{{ melding }}</p>{% endif %}
             {% if fout %}
-            <p role="alert" style="margin: 1rem 0; padding: 1rem; border: 1px solid #e57373; border-radius: 8px; color: #ffb4ab;">
-                {{ fout }} <a href="#nieuw">Terug naar het formulier</a>
+            <p role="alert" class="form-error">
+                {{ fout }} <a href="#upload">Terug naar het formulier</a>
             </p>
             {% endif %}
 
             <section class="summary" aria-label="Samenvatting">
-                <article class="stat"><strong>{{ gebruikers|length }}</strong><span>Gebruikers</span></article>
-                <article class="stat"><strong>{{ gebruikers|selectattr("rapportdatum")|list|length }}</strong><span>Met rapport</span></article>
-                <article class="stat"><strong>{{ gebruikers|rejectattr("rapportdatum")|list|length }}</strong><span>Zonder rapport</span></article>
+                <article class="stat">
+                    <strong>{{ gebruikers|length }}</strong>
+                    <span>Gebruikers</span>
+                </article>
+                <article class="stat">
+                    <strong>{{ gebruikers|selectattr("rapportdatum")|list|length }}</strong>
+                    <span>Met rapport</span>
+                </article>
+                <article class="stat">
+                    <strong>{{ gebruikers|rejectattr("rapportdatum")|list|length }}</strong>
+                    <span>Zonder rapport</span>
+                </article>
             </section>
 
             <section class="panel" id="gebruikers">
                 <h2>Gebruikers</h2>
+                <div class="filters" aria-label="Gebruikers zoeken en filteren">
+                    <label class="search" for="gebruiker-zoekveld">
+                        <span class="visually-hidden">Zoek op naam, e-mailadres of bedrijf</span>
+                        <input id="gebruiker-zoekveld" type="search" placeholder="Zoek op naam, e-mailadres of bedrijf">
+                    </label>
+                    <label for="rol-filter">Filter op rol</label>
+                    <select id="rol-filter">
+                        <option value="">Alle rollen</option>
+                        <option value="admin">Admin</option>
+                        <option value="werknemer">Werknemer</option>
+                        <option value="werkgever">Werkgever</option>
+                    </select>
+                    <span id="gebruiker-aantal" aria-live="polite">{{ gebruikers|length }} gebruikers</span>
+                </div>
+
                 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Gebruikers, horizontaal scrollbare tabel">
-                    <table>
+                    <table id="gebruikers-tabel">
                         <thead>
                             <tr>
                                 <th scope="col">Naam</th>
@@ -62,97 +85,258 @@
                         </thead>
                         <tbody>
                             {% for g in gebruikers %}
-                            <tr>
+                            <tr class="gebruiker-rij" data-rol="{{ g.rol }}">
                                 <td class="n">{{ g.naam }}</td>
                                 <td>{{ g.email }}</td>
                                 <td>{{ g.rol|capitalize }}</td>
                                 <td>{{ g.bedrijf or "—" }}</td>
                                 <td>{{ g.rapportdatum or "—" }}</td>
                                 <td>
-                                    {% if g.rapportdatum %}<span class="badge badge--ok">Rapport aanwezig</span>
-                                    {% else %}<span class="badge badge--wait">Geen rapport</span>{% endif %}
+                                    {% if g.rapportdatum %}
+                                    <span class="badge badge--ok">Rapport aanwezig</span>
+                                    {% else %}
+                                    <span class="badge badge--wait">Geen rapport</span>
+                                    {% endif %}
                                 </td>
                                 <td>
-                                    {% if g.rapportdatum and g.rol != "admin" %}<a class="link" href="/medewerker/{{ g.id }}/paspoort.html">Paspoort bekijken</a>
-                                    {% else %}—{% endif %}
+                                    <div class="table-actions">
+                                    {% if g.rapportdatum and g.rol != "admin" %}
+                                    <a class="link" href="/medewerker/{{ g.id }}/paspoort.html">Paspoort bekijken</a>
+                                    {% endif %}
+                                    <a class="link" href="/admin/gebruikers/{{ g.id }}/bewerken">Gegevens wijzigen</a>
+                                    </div>
                                 </td>
                             </tr>
+                            {% else %}
+                            <tr><td colspan="7">Er zijn nog geen gebruikers.</td></tr>
                             {% endfor %}
+                            {% if gebruikers %}
+                            <tr id="geen-gebruikers-resultaat" hidden>
+                                <td colspan="7">Geen gebruikers gevonden met deze zoekopdracht.</td>
+                            </tr>
+                            {% endif %}
                         </tbody>
                     </table>
                 </div>
             </section>
 
             <section class="panel" id="upload">
-                <h2>Rapport uploaden</h2>
-                <p>Upload de twee PDF's van een kandidaat. De gegevens worden uitgelezen en in het skills-paspoort gezet.</p>
-                {% if upload_fout %}<p role="alert">{{ upload_fout }}</p>{% endif %}
-                <form class="form" action="/uploadfile/" method="post" enctype="multipart/form-data">
+                <h2>Gebruiker aanmaken of rapport toevoegen</h2>
+                <p>Kies een rol. Bij een werknemer kun je meteen de twee PDF-dossiers toevoegen.</p>
+                {% if upload_fout %}
+                <p role="alert" class="form-error">
+                    {{ upload_fout }}
+                    {% if not upload_formulier or upload_formulier.accountmodus in ["bestaand", "werknemer"] %}
+                    <small>Na terugkeer moet je geselecteerde PDF-bestanden opnieuw kiezen.</small>
+                    {% endif %}
+                </p>
+                {% endif %}
+
+                <form class="form admin-upload-form" action="/uploadfile/" method="post" enctype="multipart/form-data">
                     <div class="field">
-                        <label for="gebruiker_id">Voor welke gebruiker is dit rapport?</label>
+                        <label for="accountmodus">Rol of actie</label>
+                        <select id="accountmodus" name="accountmodus" aria-describedby="rol-uitleg" required>
+                            <option value="" disabled{% if not upload_formulier or upload_formulier.accountmodus not in ["admin", "werkgever", "werknemer", "bestaand"] %} selected{% endif %}>Kies een rol</option>
+                            <optgroup label="Nieuwe gebruiker">
+                                <option value="admin"{% if upload_formulier and upload_formulier.accountmodus == "admin" %} selected{% endif %}>Admin</option>
+                                <option value="werkgever"{% if upload_formulier and upload_formulier.accountmodus == "werkgever" %} selected{% endif %}>Werkgever</option>
+                                <option value="werknemer"{% if upload_formulier and upload_formulier.accountmodus == "werknemer" %} selected{% endif %}>Werknemer</option>
+                            </optgroup>
+                            <optgroup label="Bestaande gebruiker">
+                                <option value="bestaand"{% if upload_formulier and upload_formulier.accountmodus == "bestaand" %} selected{% endif %}>Rapport toevoegen aan bestaande gebruiker</option>
+                            </optgroup>
+                        </select>
+                        <small id="rol-uitleg" aria-live="polite">Selecteer een rol om de bijbehorende velden te tonen.</small>
+                    </div>
+
+                    <div class="field" id="bestaande-gebruiker-velden"{% if not upload_formulier or upload_formulier.accountmodus != "bestaand" %} hidden{% endif %}>
+                        <label for="upload-gebruiker-zoekveld">Zoek een gebruiker op naam of e-mailadres</label>
+                        <input id="upload-gebruiker-zoekveld" type="search" placeholder="Bijvoorbeeld: Jane Doe">
+                        <label for="gebruiker_id">Kies de gebruiker</label>
                         <select id="gebruiker_id" name="gebruiker_id" required>
-                            <option value="" disabled selected>Kies een gebruiker</option>
+                            <option value="" disabled{% if not upload_formulier or not upload_formulier.gebruiker_id %} selected{% endif %}>Kies een gebruiker</option>
                             {% for g in gebruikers if g.rol != "admin" %}
-                            <option value="{{ g.id }}">{{ g.naam }} ({{ g.email }})</option>
+                            <option value="{{ g.id }}"{% if upload_formulier and upload_formulier.gebruiker_id == g.id %} selected{% endif %}>{{ g.naam }} ({{ g.email }})</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="row2">
-                        <div class="field">
-                            <label for="rapport-bestand">Kandidaatrapport (PDF)</label>
-                            <input id="rapport-bestand" name="file" type="file" accept="application/pdf,.pdf" required>
-                        </div>
-                        <div class="field">
-                            <label for="competentie-bestand">Talenten- en competentiepaspoort (PDF)</label>
-                            <input id="competentie-bestand" name="competentie_file" type="file" accept="application/pdf,.pdf" required>
-                        </div>
-                    </div>
-                    <div class="actions"><button class="btn" type="submit">Uploaden en uitlezen</button></div>
-                </form>
-            </section>
 
-            <section class="panel" id="nieuw">
-                <h2>Gebruiker aanmaken</h2>
-                <form class="form" method="post" action="/admin/gebruikers">
-                    <div class="row2">
-                        <div class="field">
-                            <label for="naam">Naam</label>
-                            <input id="naam" name="naam" value="{{ ingevuld.naam if ingevuld else '' }}" required>
+                    <div id="nieuwe-gebruiker-velden"{% if not upload_formulier or upload_formulier.accountmodus == "bestaand" %} hidden{% endif %}>
+                        <div class="row2">
+                            <div class="field">
+                                <label for="nieuw-voornaam">Voornaam</label>
+                                <input id="nieuw-voornaam" name="voornaam" autocomplete="given-name" value="{{ upload_formulier.voornaam if upload_formulier else '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="nieuw-achternaam">Achternaam</label>
+                                <input id="nieuw-achternaam" name="achternaam" autocomplete="family-name" value="{{ upload_formulier.achternaam if upload_formulier else '' }}">
+                            </div>
                         </div>
-                        <div class="field">
-                            <label for="email">E-mailadres</label>
-                            <input id="email" name="email" type="email" value="{{ ingevuld.email if ingevuld else '' }}" required>
+                        <div class="row2">
+                            <div class="field{% if not upload_formulier or upload_formulier.accountmodus != "werkgever" %} field--full{% endif %}" id="email-veld-wrapper">
+                                <label for="nieuw-email">E-mailadres</label>
+                                <input id="nieuw-email" name="email" type="email" autocomplete="email" value="{{ upload_formulier.email if upload_formulier else '' }}">
+                            </div>
+                            <div class="field" id="bedrijf-veld-wrapper"{% if not upload_formulier or upload_formulier.accountmodus != "werkgever" %} hidden{% endif %}>
+                                <label for="nieuw-bedrijf">Bedrijfsnaam</label>
+                                <input id="nieuw-bedrijf" name="bedrijf" autocomplete="organization" value="{{ upload_formulier.bedrijf if upload_formulier else '' }}">
+                            </div>
                         </div>
-                    </div>
-                    <div class="row2">
-                        <div class="field">
-                            <label for="rol">Rol</label>
-                            <select id="rol" name="rol" required>
-                                {% for r in rollen %}
-                                <option value="{{ r }}"{% if ingevuld and ingevuld.rol == r %} selected{% endif %}>{{ r|capitalize }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="bedrijf">Bedrijfsnaam (verplicht voor een werkgever)</label>
-                            <input id="bedrijf" name="bedrijf" value="{{ ingevuld.bedrijf if ingevuld else '' }}">
-                        </div>
-                    </div>
-                    <div class="row2">
-                        <div class="field">
-                            <label for="wachtwoord">Wachtwoord</label>
-                            <input id="wachtwoord" name="wachtwoord" type="password" minlength="8" autocomplete="new-password" required>
-                        </div>
-                        <div class="field">
-                            <label for="wachtwoord2">Herhaal wachtwoord</label>
-                            <input id="wachtwoord2" name="wachtwoord2" type="password" minlength="8" autocomplete="new-password" required>
+                        <div class="row2">
+                            <div class="field" id="wachtwoord-veld-wrapper">
+                                <label for="nieuw-wachtwoord">Wachtwoord voor dit account</label>
+                                <input id="nieuw-wachtwoord" name="wachtwoord" type="password" minlength="8" autocomplete="new-password">
+                            </div>
+                            <div class="field" id="herhaal-wachtwoord-wrapper">
+                                <label for="nieuw-wachtwoord2">Herhaal wachtwoord</label>
+                                <input id="nieuw-wachtwoord2" name="wachtwoord2" type="password" minlength="8" autocomplete="new-password">
+                            </div>
                         </div>
                     </div>
-                    <div class="actions"><button class="btn" type="submit">Gebruiker aanmaken</button></div>
+
+                    <div id="pdf-velden"{% if not upload_formulier or upload_formulier.accountmodus in ["admin", "werkgever"] %} hidden{% endif %}>
+                        <div class="row2 pdf-upload-row">
+                            <div class="field">
+                                <label for="kandidaatbestand">1. Kandidaatrapport (PDF)</label>
+                                <input id="kandidaatbestand" name="kandidaatbestand" type="file" accept="application/pdf,.pdf" required>
+                                <small>Kies de kandidaatrapportage.</small>
+                            </div>
+                            <div class="field">
+                                <label for="competentiebestand">2. Talenten- en competentiepaspoort (PDF)</label>
+                                <input id="competentiebestand" name="competentiebestand" type="file" accept="application/pdf,.pdf" required>
+                                <small>Kies het talenten- en competentiepaspoort.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn" id="verzendknop" type="submit" disabled>Kies eerst een rol</button>
+                    </div>
                 </form>
             </section>
         </main>
     </div>
+
+    <script>
+        const zoekveld = document.querySelector("#gebruiker-zoekveld");
+        const rolFilter = document.querySelector("#rol-filter");
+        const rijen = [...document.querySelectorAll(".gebruiker-rij")];
+        const geenResultaat = document.querySelector("#geen-gebruikers-resultaat");
+        const aantal = document.querySelector("#gebruiker-aantal");
+
+        function filterGebruikers() {
+            const zoekterm = zoekveld.value.trim().toLocaleLowerCase("nl");
+            const rol = rolFilter.value;
+            let zichtbaar = 0;
+
+            for (const rij of rijen) {
+                const match = rij.textContent.toLocaleLowerCase("nl").includes(zoekterm)
+                    && (!rol || rij.dataset.rol === rol);
+                rij.hidden = !match;
+                if (match) zichtbaar += 1;
+            }
+
+            if (geenResultaat) geenResultaat.hidden = zichtbaar > 0;
+            aantal.textContent = zichtbaar + (zichtbaar === 1 ? " gebruiker" : " gebruikers");
+        }
+
+        zoekveld.addEventListener("input", filterGebruikers);
+        rolFilter.addEventListener("change", filterGebruikers);
+
+        const accountmodus = document.querySelector("#accountmodus");
+        const bestaandeGebruikerVelden = document.querySelector("#bestaande-gebruiker-velden");
+        const nieuweGebruikerVelden = document.querySelector("#nieuwe-gebruiker-velden");
+        const gebruikerIdSelect = document.querySelector("#gebruiker_id");
+        const uploadZoekveld = document.querySelector("#upload-gebruiker-zoekveld");
+        const bedrijfsveld = document.querySelector("#nieuw-bedrijf");
+        const bedrijfsveldWrapper = document.querySelector("#bedrijf-veld-wrapper");
+        const emailVeldWrapper = document.querySelector("#email-veld-wrapper");
+        const rolUitleg = document.querySelector("#rol-uitleg");
+        const pdfVelden = document.querySelector("#pdf-velden");
+        const kandidaatbestand = document.querySelector("#kandidaatbestand");
+        const competentiebestand = document.querySelector("#competentiebestand");
+        const verzendknop = document.querySelector("#verzendknop");
+        const nieuweVelden = [
+            document.querySelector("#nieuw-voornaam"),
+            document.querySelector("#nieuw-achternaam"),
+            document.querySelector("#nieuw-email"),
+            document.querySelector("#nieuw-wachtwoord"),
+            document.querySelector("#nieuw-wachtwoord2"),
+        ];
+        const wachtwoordvelden = [
+            document.querySelector("#nieuw-wachtwoord"),
+            document.querySelector("#nieuw-wachtwoord2"),
+        ];
+        const placeholder = gebruikerIdSelect.options[0].cloneNode(true);
+        const beschikbareGebruikers = [...gebruikerIdSelect.options].slice(1).map(option => ({
+            value: option.value,
+            tekst: option.textContent
+        }));
+
+        function werkFormulierBij() {
+            const modus = accountmodus.value;
+            const isBestaand = modus === "bestaand";
+            const isWerknemerNieuw = modus === "werknemer";
+            const isWerkgeverNieuw = modus === "werkgever";
+            const isAdminNieuw = modus === "admin";
+            const isNieuw = isAdminNieuw || isWerkgeverNieuw || isWerknemerNieuw;
+            const heeftKeuze = isBestaand || isNieuw;
+
+            bestaandeGebruikerVelden.hidden = !isBestaand;
+            gebruikerIdSelect.required = isBestaand;
+            nieuweGebruikerVelden.hidden = !isNieuw;
+            for (const veld of nieuweVelden) veld.required = isNieuw;
+
+            bedrijfsveldWrapper.hidden = !isWerkgeverNieuw;
+            bedrijfsveld.required = isWerkgeverNieuw;
+            emailVeldWrapper.classList.toggle("field--full", !isWerkgeverNieuw);
+            for (const veld of wachtwoordvelden) veld.required = isNieuw;
+
+            const toonPdfVelden = isBestaand || isWerknemerNieuw;
+            pdfVelden.hidden = !toonPdfVelden;
+            kandidaatbestand.required = isBestaand || isWerknemerNieuw;
+            competentiebestand.required = isBestaand || isWerknemerNieuw;
+            verzendknop.disabled = !heeftKeuze;
+            verzendknop.textContent = isWerknemerNieuw
+                ? "Gebruiker en rapport opslaan"
+                : isBestaand
+                    ? "Rapport toevoegen"
+                    : heeftKeuze
+                        ? "Gebruiker aanmaken"
+                        : "Kies eerst een rol";
+
+            rolUitleg.textContent = {
+                admin: "Beheert gebruikers en rapporten.",
+                werknemer: "Krijgt een persoonlijk skills-paspoort. Vul de accountgegevens in en voeg de twee PDF-dossiers toe.",
+                werkgever: "Beheert medewerkers van het ingevulde bedrijf.",
+                bestaand: "Kies de gebruiker en voeg de twee PDF-dossiers toe."
+            }[modus] || "Selecteer een rol om de bijbehorende velden te tonen.";
+        }
+
+        function filterUploadGebruikers() {
+            const zoekterm = uploadZoekveld.value.trim().toLocaleLowerCase("nl");
+            const gekozen = gebruikerIdSelect.value;
+            const passend = beschikbareGebruikers.filter(option =>
+                option.tekst.toLocaleLowerCase("nl").includes(zoekterm)
+            );
+
+            gebruikerIdSelect.replaceChildren(placeholder.cloneNode(true));
+            for (const gebruiker of passend) {
+                const option = document.createElement("option");
+                option.value = gebruiker.value;
+                option.textContent = gebruiker.tekst;
+                gebruikerIdSelect.append(option);
+            }
+
+            if (passend.some(option => option.value === gekozen)) {
+                gebruikerIdSelect.value = gekozen;
+            }
+        }
+
+        accountmodus.addEventListener("change", werkFormulierBij);
+        uploadZoekveld.addEventListener("input", filterUploadGebruikers);
+        werkFormulierBij();
+    </script>
 </body>
 
 </html>

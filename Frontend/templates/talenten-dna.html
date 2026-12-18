@@ -97,7 +97,7 @@
             {% if tma_dimensies %}
                 {% for dimensie in tma_dimensies %}
                     <section class="panel">
-                        <h2 class="dim" style="--c:{{ dimensie.kleur }}">{{ dimensie.titel }}</h2>
+                        <h2 class="dim {{ dimensie.css_class }}">{{ dimensie.titel }}</h2>
 
                         {% if dimensie.samenvatting %}
                             <p>{{ dimensie.samenvatting | join(" ") }}</p>
@@ -114,7 +114,7 @@
                                 <div class="what">
                                     {% if talent.score is not none %}
                                         <span class="score-num">{{ talent.score }}</span>
-                                        <span class="score" style="--c:{{ dimensie.kleur }}" role="img"
+                                        <span class="score {{ dimensie.css_class }}" role="img"
                                               aria-label="Score {{ talent.score }} van 9">
                                             {% for punt in range(1, 10) %}
                                                 <i class="{% if punt <= talent.score %}on{% endif %}"></i>

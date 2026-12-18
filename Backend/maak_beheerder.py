@@ -15,9 +15,10 @@ if bestaand:
     print("Alleen het wachtwoord wordt vervangen; de rol blijft zoals hij is.")
     naam = bestaand["naam"]
 else:
-    naam = input("Naam van de nieuwe beheerder: ").strip()
-    if not naam:
-        raise SystemExit("Een naam is verplicht.")
+    voornaam = input("Voornaam van de nieuwe beheerder: ").strip()
+    achternaam = input("Achternaam van de nieuwe beheerder: ").strip()
+    if not voornaam or not achternaam:
+        raise SystemExit("Voor- en achternaam zijn verplicht.")
 
 wachtwoord = getpass.getpass("Wachtwoord (minimaal 8 tekens): ")
 if len(wachtwoord) < 8:
@@ -32,5 +33,5 @@ if bestaand:
     stel_wachtwoord_in(email, wachtwoord_hash)
     print("Wachtwoord ingesteld.")
 else:
-    maak_gebruiker(naam, email, "admin", wachtwoord_hash)
+    maak_gebruiker(voornaam, achternaam, email, "admin", wachtwoord_hash)
     print("Beheerder aangemaakt.")
